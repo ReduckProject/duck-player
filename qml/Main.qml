@@ -201,6 +201,16 @@ ApplicationWindow {
                     }
 
                     Button {
+                        text: playlist.repeatMode === "none" ? "Repeat Off" : playlist.repeatMode === "all" ? "Repeat All" : "Repeat One"
+                        onClicked: playlist.cycleRepeatMode()
+                    }
+
+                    Button {
+                        text: playlist.shuffleEnabled ? "Shuffle On" : "Shuffle Off"
+                        onClicked: playlist.toggleShuffle()
+                    }
+
+                    Button {
                         text: "Stop"
                         onClicked: player.stop()
                     }

@@ -14,6 +14,8 @@ class PlaylistModel final : public QAbstractListModel
     Q_PROPERTY(int count READ count NOTIFY countChanged)
     Q_PROPERTY(bool hasPrevious READ hasPrevious NOTIFY navigationChanged)
     Q_PROPERTY(bool hasNext READ hasNext NOTIFY navigationChanged)
+    Q_PROPERTY(QString repeatMode READ repeatMode WRITE setRepeatMode NOTIFY playbackModeChanged)
+    Q_PROPERTY(bool shuffleEnabled READ shuffleEnabled WRITE setShuffleEnabled NOTIFY playbackModeChanged)
 
 public:
     enum Role {
@@ -33,6 +35,8 @@ public:
     int count() const;
     bool hasPrevious() const;
     bool hasNext() const;
+    QString repeatMode() const;
+    bool shuffleEnabled() const;
 
     Q_INVOKABLE void addSource(const QString &source, bool playNow = true);
     Q_INVOKABLE void addSources(const QVariantList &sources, bool playFirst = true);
@@ -41,11 +45,16 @@ public:
     Q_INVOKABLE void next();
     Q_INVOKABLE void removeIndex(int index);
     Q_INVOKABLE void clear();
+    Q_INVOKABLE void setRepeatMode(const QString &mode);
+    Q_INVOKABLE void cycleRepeatMode();
+    Q_INVOKABLE void setShuffleEnabled(bool enabled);
+    Q_INVOKABLE void toggleShuffle();
 
 signals:
     void currentIndexChanged();
     void countChanged();
     void navigationChanged();
+    void playbackModeChanged();
 
 private:
     struct MediaItem {
@@ -59,9 +68,12 @@ private:
     void loadSettings();
     void saveSettings() const;
     void setCurrentIndex(int index);
+    int randomNextIndex() const;
     void emitRowActiveChanged(int index);
 
     PlayerController *m_player = nullptr;
     QList<MediaItem> m_items;
     int m_currentIndex = -1;
+    QString m_repeatMode = QStringLiteral("none");
+    bool m_shuffleEnabled = false;
 };

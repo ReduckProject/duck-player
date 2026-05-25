@@ -1,6 +1,7 @@
 #include "PlaylistModel.h"
 
 #include <QFileInfo>
+#include <QRandomGenerator>
 #include <QSettings>
 #include <QUrl>
 
@@ -64,12 +65,29 @@ int PlaylistModel::count() const
 
 bool PlaylistModel::hasPrevious() const
 {
-    return m_currentIndex > 0;
+    return !m_items.isEmpty()
+        && (m_currentIndex > 0
+            || m_repeatMode == QStringLiteral("all")
+            || (m_shuffleEnabled && m_items.size() > 1));
 }
 
 bool PlaylistModel::hasNext() const
 {
-    return m_currentIndex >= 0 && m_currentIndex < m_items.size() - 1;
+    return !m_items.isEmpty()
+        && (m_repeatMode == QStringLiteral("one")
+            || m_currentIndex < m_items.size() - 1
+            || m_repeatMode == QStringLiteral("all")
+            || (m_shuffleEnabled && m_items.size() > 1));
+}
+
+QString PlaylistModel::repeatMode() const
+{
+    return m_repeatMode;
+}
+
+bool PlaylistModel::shuffleEnabled() const
+{
+    return m_shuffleEnabled;
 }
 
 void PlaylistModel::addSource(const QString &source, bool playNow)
@@ -157,15 +175,33 @@ void PlaylistModel::playIndex(int index)
 
 void PlaylistModel::previous()
 {
-    if (hasPrevious()) {
+    if (m_items.isEmpty()) {
+        return;
+    }
+
+    if (m_shuffleEnabled && m_items.size() > 1) {
+        playIndex(randomNextIndex());
+    } else if (m_currentIndex > 0) {
         playIndex(m_currentIndex - 1);
+    } else if (m_repeatMode == QStringLiteral("all")) {
+        playIndex(m_items.size() - 1);
     }
 }
 
 void PlaylistModel::next()
 {
-    if (hasNext()) {
+    if (m_items.isEmpty()) {
+        return;
+    }
+
+    if (m_repeatMode == QStringLiteral("one") && m_currentIndex >= 0) {
+        playIndex(m_currentIndex);
+    } else if (m_shuffleEnabled && m_items.size() > 1) {
+        playIndex(randomNextIndex());
+    } else if (m_currentIndex < m_items.size() - 1) {
         playIndex(m_currentIndex + 1);
+    } else if (m_repeatMode == QStringLiteral("all")) {
+        playIndex(0);
     }
 }
 
@@ -214,6 +250,49 @@ void PlaylistModel::clear()
     saveSettings();
 }
 
+void PlaylistModel::setRepeatMode(const QString &mode)
+{
+    const QString normalized = mode == QStringLiteral("one") || mode == QStringLiteral("all")
+        ? mode
+        : QStringLiteral("none");
+    if (m_repeatMode == normalized) {
+        return;
+    }
+
+    m_repeatMode = normalized;
+    emit playbackModeChanged();
+    emit navigationChanged();
+    saveSettings();
+}
+
+void PlaylistModel::cycleRepeatMode()
+{
+    if (m_repeatMode == QStringLiteral("none")) {
+        setRepeatMode(QStringLiteral("all"));
+    } else if (m_repeatMode == QStringLiteral("all")) {
+        setRepeatMode(QStringLiteral("one"));
+    } else {
+        setRepeatMode(QStringLiteral("none"));
+    }
+}
+
+void PlaylistModel::setShuffleEnabled(bool enabled)
+{
+    if (m_shuffleEnabled == enabled) {
+        return;
+    }
+
+    m_shuffleEnabled = enabled;
+    emit playbackModeChanged();
+    emit navigationChanged();
+    saveSettings();
+}
+
+void PlaylistModel::toggleShuffle()
+{
+    setShuffleEnabled(!m_shuffleEnabled);
+}
+
 QString PlaylistModel::normalizeSource(const QString &source)
 {
     const QString trimmed = source.trimmed();
@@ -253,6 +332,11 @@ void PlaylistModel::loadSettings()
 
     const QStringList sources = settings.value(QStringLiteral("sources")).toStringList();
     const int savedCurrentIndex = settings.value(QStringLiteral("currentIndex"), -1).toInt();
+    m_repeatMode = settings.value(QStringLiteral("repeatMode"), QStringLiteral("none")).toString();
+    if (m_repeatMode != QStringLiteral("one") && m_repeatMode != QStringLiteral("all")) {
+        m_repeatMode = QStringLiteral("none");
+    }
+    m_shuffleEnabled = settings.value(QStringLiteral("shuffleEnabled"), false).toBool();
 
     QList<MediaItem> savedItems;
     savedItems.reserve(sources.size());
@@ -292,6 +376,8 @@ void PlaylistModel::saveSettings() const
 
     settings.setValue(QStringLiteral("sources"), sources);
     settings.setValue(QStringLiteral("currentIndex"), m_currentIndex);
+    settings.setValue(QStringLiteral("repeatMode"), m_repeatMode);
+    settings.setValue(QStringLiteral("shuffleEnabled"), m_shuffleEnabled);
     settings.endGroup();
 }
 
@@ -308,6 +394,20 @@ void PlaylistModel::setCurrentIndex(int index)
     emitRowActiveChanged(m_currentIndex);
     emit currentIndexChanged();
     emit navigationChanged();
+}
+
+int PlaylistModel::randomNextIndex() const
+{
+    if (m_items.size() <= 1) {
+        return m_currentIndex;
+    }
+
+    int nextIndex = m_currentIndex;
+    while (nextIndex == m_currentIndex) {
+        nextIndex = QRandomGenerator::global()->bounded(m_items.size());
+    }
+
+    return nextIndex;
 }
 
 void PlaylistModel::emitRowActiveChanged(int index)

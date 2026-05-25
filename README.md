@@ -94,6 +94,8 @@ Current playlist controls:
 
 - Click a playlist item to play it
 - Use `Prev` and `Next` to move through the queue
+- Use `Repeat` to cycle between off, all, and one
+- Use `Shuffle` to randomize manual next/previous navigation
 - Use `Clear` to stop playback and empty the queue
 
 ## Tracks And Subtitles
@@ -138,7 +140,7 @@ Then open:
 
 ## Next Implementation Steps
 
-1. Add repeat and shuffle modes.
-2. Embed the mpv video surface into the Qt window.
-3. Package an optional mpv runtime for portable builds.
+1. Embed the mpv video surface into the Qt window.
+2. Package an optional mpv runtime for portable builds.
+3. Add automatic next-item handling when playback ends.
 4. Replace the process backend with direct `libmpv` integration when dependency packaging is settled.
