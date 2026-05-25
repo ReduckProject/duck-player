@@ -154,6 +154,9 @@ SubtitleService
 SettingsService
   Persists user preferences.
 
+Playback preferences
+  Restores volume, mute, and playback speed on startup and applies them to libmpv or the mpv process backend.
+
 HistoryService
   Tracks recent files and resume positions.
 

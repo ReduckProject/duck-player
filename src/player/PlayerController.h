@@ -79,6 +79,8 @@ private:
     static QString statusToString(IPlayerBackend::PlaybackStatus status);
     static QString resumeKey(const QUrl &source);
 
+    void loadPlaybackSettings();
+    void savePlaybackSettings() const;
     void restoreResumePosition(const QUrl &source);
     void saveResumePosition() const;
     void clearResumePosition(const QUrl &source) const;

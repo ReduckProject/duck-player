@@ -3,12 +3,14 @@
 #include <QByteArray>
 #include <QSettings>
 #include <QTimer>
+#include <QtGlobal>
 
 PlayerController::PlayerController(IPlayerBackend *backend, QObject *parent)
     : QObject(parent)
     , m_backend(backend)
 {
     Q_ASSERT(m_backend);
+    loadPlaybackSettings();
 
     connect(m_backend, &IPlayerBackend::sourceChanged, this, [this](const QUrl &source) {
         m_source = source;
@@ -34,16 +36,19 @@ PlayerController::PlayerController(IPlayerBackend *backend, QObject *parent)
     connect(m_backend, &IPlayerBackend::volumeChanged, this, [this](double volume) {
         m_volume = volume;
         emit volumeChanged();
+        savePlaybackSettings();
     });
 
     connect(m_backend, &IPlayerBackend::mutedChanged, this, [this](bool muted) {
         m_muted = muted;
         emit mutedChanged();
+        savePlaybackSettings();
     });
 
     connect(m_backend, &IPlayerBackend::playbackRateChanged, this, [this](double rate) {
         m_playbackRate = rate;
         emit playbackRateChanged();
+        savePlaybackSettings();
     });
 
     connect(m_backend, &IPlayerBackend::audioTracksChanged, this, [this](const QVariantList &tracks) {
@@ -76,6 +81,10 @@ PlayerController::PlayerController(IPlayerBackend *backend, QObject *parent)
     m_resumeSaveTimer.setInterval(5000);
     connect(&m_resumeSaveTimer, &QTimer::timeout, this, &PlayerController::saveResumePosition);
     m_resumeSaveTimer.start();
+
+    m_backend->setVolume(m_volume);
+    m_backend->setMuted(m_muted);
+    m_backend->setPlaybackRate(m_playbackRate);
 }
 
 PlayerController::~PlayerController()
@@ -283,6 +292,26 @@ QString PlayerController::resumeKey(const QUrl &source)
 {
     return QString::fromLatin1(source.toString().toUtf8().toBase64(
         QByteArray::Base64UrlEncoding | QByteArray::OmitTrailingEquals));
+}
+
+void PlayerController::loadPlaybackSettings()
+{
+    QSettings settings;
+    settings.beginGroup(QStringLiteral("playback"));
+    m_volume = qBound(0.0, settings.value(QStringLiteral("volume"), m_volume).toDouble(), 100.0);
+    m_muted = settings.value(QStringLiteral("muted"), m_muted).toBool();
+    m_playbackRate = qBound(0.25, settings.value(QStringLiteral("playbackRate"), m_playbackRate).toDouble(), 4.0);
+    settings.endGroup();
+}
+
+void PlayerController::savePlaybackSettings() const
+{
+    QSettings settings;
+    settings.beginGroup(QStringLiteral("playback"));
+    settings.setValue(QStringLiteral("volume"), m_volume);
+    settings.setValue(QStringLiteral("muted"), m_muted);
+    settings.setValue(QStringLiteral("playbackRate"), m_playbackRate);
+    settings.endGroup();
 }
 
 void PlayerController::restoreResumePosition(const QUrl &source)

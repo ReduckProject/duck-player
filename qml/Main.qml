@@ -17,6 +17,17 @@ ApplicationWindow {
     readonly property bool canShowPlaylistPanel: width >= 900 && visibility !== Window.FullScreen
     property bool playlistPanelExpanded: false
 
+    function playbackRateIndex(rate) {
+        const values = [0.5, 0.75, 1, 1.25, 1.5, 2]
+        for (let i = 0; i < values.length; i++) {
+            if (Math.abs(values[i] - rate) < 0.01) {
+                return i
+            }
+        }
+
+        return 2
+    }
+
     function trackIndex(tracks, trackId) {
         for (let i = 0; i < tracks.length; i++) {
             if (tracks[i].id === trackId) {
@@ -326,7 +337,7 @@ ApplicationWindow {
                     ComboBox {
                         id: speedBox
                         model: ["0.5x", "0.75x", "1x", "1.25x", "1.5x", "2x"]
-                        currentIndex: 2
+                        currentIndex: window.playbackRateIndex(player.playbackRate)
                         onActivated: player.setPlaybackRate(parseFloat(model[index]))
                         delegate: ItemDelegate {
                             required property string modelData

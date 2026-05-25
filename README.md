@@ -14,6 +14,7 @@ The project currently contains:
 - Open URL dialog wired into the playlist
 - Playlist model with persisted queue state
 - Recent-file history with persisted source list
+- Persisted playback preferences for volume, mute, and speed
 - Resume-position persistence
 - Audio and subtitle track controls
 - Native video surface handoff for the mpv process backend
@@ -133,6 +134,10 @@ Current playlist controls:
 - Use `Clear` to stop playback and empty the queue
 
 Recent files are stored separately from the playlist. Use the `Recent` list in the side panel to reopen previously played media, or `Clear Recent` to reset the history.
+
+## Playback Preferences
+
+Duck Player persists volume, mute state, and playback speed with `QSettings`. Restored preferences are applied to the selected backend on startup, including both the direct libmpv backend and the mpv process fallback.
 
 ## Tracks And Subtitles
 

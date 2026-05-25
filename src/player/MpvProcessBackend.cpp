@@ -316,7 +316,10 @@ void MpvProcessBackend::startProcess(const QUrl &source)
         QStringLiteral("--keep-open=yes"),
         QStringLiteral("--no-terminal"),
         QStringLiteral("--input-terminal=no"),
-        QStringLiteral("--input-ipc-server=%1").arg(m_ipcPath)
+        QStringLiteral("--input-ipc-server=%1").arg(m_ipcPath),
+        QStringLiteral("--volume=%1").arg(m_volume),
+        QStringLiteral("--mute=%1").arg(m_muted ? QStringLiteral("yes") : QStringLiteral("no")),
+        QStringLiteral("--speed=%1").arg(m_playbackRate)
     };
 
     if (!m_videoWindowId.isEmpty()) {
