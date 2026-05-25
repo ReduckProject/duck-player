@@ -142,6 +142,9 @@ PlaylistModel
 Playlist reordering
   Moves playlist rows from QML through PlaylistModel::moveIndex while preserving the currently playing item.
 
+Playlist item removal
+  Removes individual rows from the playlist UI and keeps playback aligned when the current item is removed.
+
 Collapsible playlist panel
   Lets the video stage reclaim the right side of the window while keeping the playlist one button or shortcut away.
 
@@ -162,6 +165,9 @@ HistoryService
 
 Recent files
   Persists the latest opened media sources and exposes them in the side panel for quick replay.
+
+Recent item removal
+  Removes individual recent entries without clearing the whole history list.
 
 Resume persistence
   Stores per-source playback positions and restores them when media is reopened.

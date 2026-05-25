@@ -213,6 +213,7 @@ void PlaylistModel::removeIndex(int index)
     }
 
     const int oldCurrentIndex = m_currentIndex;
+    const bool removedCurrentItem = oldCurrentIndex == index;
     beginRemoveRows(QModelIndex(), index, index);
     m_items.removeAt(index);
     endRemoveRows();
@@ -229,6 +230,16 @@ void PlaylistModel::removeIndex(int index)
     emit currentIndexChanged();
     emit navigationChanged();
     emitRowActiveChanged(m_currentIndex);
+
+    if (removedCurrentItem) {
+        if (m_currentIndex >= 0) {
+            m_player->open(m_items.at(m_currentIndex).source);
+            m_player->play();
+        } else {
+            m_player->stop();
+        }
+    }
+
     saveSettings();
 }
 

@@ -533,7 +533,7 @@ ApplicationWindow {
                                 spacing: 4
 
                                 Label {
-                                    width: playlistItem.width - 24
+                                    width: playlistItem.width - 72
                                     text: playlistItem.title
                                     color: playlistItem.active ? "#7de2c8" : "#d7dee8"
                                     elide: Text.ElideRight
@@ -542,7 +542,7 @@ ApplicationWindow {
                                 }
 
                                 Label {
-                                    width: playlistItem.width - 24
+                                    width: playlistItem.width - 72
                                     text: playlistItem.source
                                     color: "#7c8794"
                                     elide: Text.ElideMiddle
@@ -590,6 +590,20 @@ ApplicationWindow {
                                 }
                             }
                         }
+
+                        Button {
+                            width: 34
+                            height: 30
+                            anchors.right: parent.right
+                            anchors.rightMargin: 4
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: "X"
+                            enabled: !dragArea.drag.active
+                            z: 2
+                            ToolTip.visible: hovered
+                            ToolTip.text: "Remove from playlist"
+                            onClicked: playlist.removeIndex(playlistItem.index)
+                        }
                     }
                 }
 
@@ -634,7 +648,7 @@ ApplicationWindow {
                     spacing: 4
                     model: history
 
-                    delegate: ItemDelegate {
+                    delegate: Item {
                         id: historyItem
                         required property int index
                         required property string title
@@ -642,26 +656,43 @@ ApplicationWindow {
 
                         width: historyView.width
                         height: 46
-                        onClicked: history.openIndex(index)
 
-                        contentItem: Column {
-                            spacing: 3
+                        ItemDelegate {
+                            anchors.fill: parent
+                            onClicked: history.openIndex(historyItem.index)
 
-                            Label {
-                                width: historyItem.width - 24
-                                text: historyItem.title
-                                color: "#d7dee8"
-                                elide: Text.ElideRight
-                                font.pixelSize: 13
+                            contentItem: Column {
+                                spacing: 3
+
+                                Label {
+                                    width: historyItem.width - 72
+                                    text: historyItem.title
+                                    color: "#d7dee8"
+                                    elide: Text.ElideRight
+                                    font.pixelSize: 13
+                                }
+
+                                Label {
+                                    width: historyItem.width - 72
+                                    text: historyItem.source
+                                    color: "#7c8794"
+                                    elide: Text.ElideMiddle
+                                    font.pixelSize: 10
+                                }
                             }
+                        }
 
-                            Label {
-                                width: historyItem.width - 24
-                                text: historyItem.source
-                                color: "#7c8794"
-                                elide: Text.ElideMiddle
-                                font.pixelSize: 10
-                            }
+                        Button {
+                            width: 34
+                            height: 28
+                            anchors.right: parent.right
+                            anchors.rightMargin: 4
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: "X"
+                            z: 2
+                            ToolTip.visible: hovered
+                            ToolTip.text: "Remove from recent"
+                            onClicked: history.removeIndex(historyItem.index)
                         }
                     }
                 }

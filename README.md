@@ -13,6 +13,7 @@ The project currently contains:
 - mpv process backend with JSON IPC control
 - Open URL dialog wired into the playlist
 - Playlist model with persisted queue state
+- Single-item removal for playlist and recent lists
 - Recent-file history with persisted source list
 - Persisted playback preferences for volume, mute, and speed
 - Resume-position persistence
@@ -125,6 +126,7 @@ Current playlist controls:
 
 - Click a playlist item to play it
 - Drag a playlist item to reorder it
+- Use `X` on a row to remove a playlist item
 - Use `URL` or `Ctrl+L` to open a network media URL
 - Use `Hide List`, `Playlist`, or `P` to collapse and reopen the side panel
 - Use `Prev` and `Next` to move through the queue
@@ -133,7 +135,7 @@ Current playlist controls:
 - Finished playback advances according to repeat and shuffle settings
 - Use `Clear` to stop playback and empty the queue
 
-Recent files are stored separately from the playlist. Use the `Recent` list in the side panel to reopen previously played media, or `Clear Recent` to reset the history.
+Recent files are stored separately from the playlist. Use the `Recent` list in the side panel to reopen previously played media, use `X` to remove one recent item, or `Clear Recent` to reset the history.
 
 ## Playback Preferences
 
