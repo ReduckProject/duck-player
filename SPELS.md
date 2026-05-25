@@ -139,6 +139,9 @@ Third-party notices
 Project license
   Uses PolyForm Noncommercial 1.0.0 for Duck Player's own code and packages LICENSE.md with builds.
 
+Installer packaging
+  Builds a per-user Windows installer with Inno Setup from the deployed portable output.
+
 PlaylistService
   Manages queue order, repeat mode, shuffle, and current item.
 

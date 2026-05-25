@@ -225,6 +225,28 @@ To check third-party notice packaging:
 .\scripts\check-license-packaging.ps1
 ```
 
+## Create A Windows Installer
+
+Install Inno Setup 6 and make sure `ISCC.exe` is on `PATH`, or pass its path explicitly:
+
+```powershell
+.\scripts\build-installer.ps1
+```
+
+If Inno Setup is not installed yet, validate installer inputs without compiling:
+
+```powershell
+.\scripts\build-installer.ps1 -SkipDeploy -PrepareOnly
+```
+
+The installer is written to:
+
+```text
+dist\installer\DuckPlayer-0.1.0-Setup.exe
+```
+
+The installer uses a per-user install path, includes `LICENSE.md` and `THIRD_PARTY_NOTICES.md`, and offers optional Open With registration for common media extensions.
+
 ## Windows File Associations
 
 Portable builds can register Duck Player as an `Open With` option for common media extensions under the current Windows user:
@@ -253,5 +275,5 @@ To run a temporary association smoke test without touching real media extensions
 
 ## Next Implementation Steps
 
-1. Add installer packaging.
-2. Add a release checklist for publishing portable and installer builds.
+1. Add a release checklist for publishing portable and installer builds.
+2. Add installer smoke validation once an installer compiler is available in CI or the local environment.
