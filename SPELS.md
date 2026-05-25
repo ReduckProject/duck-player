@@ -118,6 +118,9 @@ Portable smoke check
 Runtime diagnostics
   Reports whether the current launch will use libmpv, the mpv process backend, or the mock backend.
 
+Startup media arguments
+  Opens command-line file or URL arguments on launch so shell integration and playback smoke checks share the same path.
+
 Third-party notices
   Tracks Qt, mpv, and FFmpeg packaging obligations and checks that portable builds include notice material.
 
@@ -129,6 +132,9 @@ PlaylistModel
 
 Playlist reordering
   Moves playlist rows from QML through PlaylistModel::moveIndex while preserving the currently playing item.
+
+Collapsible playlist panel
+  Lets the video stage reclaim the right side of the window while keeping the playlist one button or shortcut away.
 
 Playback completion
   Advances the queue according to repeat and shuffle settings when playback ends naturally.

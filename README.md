@@ -71,6 +71,12 @@ If your Qt version is installed somewhere else, replace the path with your local
 .\scripts\run.ps1
 ```
 
+Open one or more files at startup:
+
+```powershell
+.\dist\duck-player\duck-player.exe "C:\Path\To\media.mkv"
+```
+
 For Visual Studio generator builds, the executable path may vary depending on the selected configuration and generator output layout.
 
 ## Optional mpv Runtime
@@ -117,6 +123,7 @@ Current playlist controls:
 
 - Click a playlist item to play it
 - Drag a playlist item to reorder it
+- Use `Hide List`, `Playlist`, or `P` to collapse and reopen the side panel
 - Use `Prev` and `Next` to move through the queue
 - Use `Repeat` to cycle between off, all, and one
 - Use `Shuffle` to randomize manual next/previous navigation
@@ -175,6 +182,18 @@ To smoke-check the portable output:
 
 ```powershell
 .\scripts\smoke-portable.ps1 -SkipBuild
+```
+
+To smoke-check startup playback with a generated WAV sample:
+
+```powershell
+.\scripts\smoke-playback.ps1 -SkipBuild
+```
+
+To smoke-check with a local media file or directory:
+
+```powershell
+.\scripts\smoke-playback.ps1 -SkipBuild -MediaPath "G:\youtube-vedio"
 ```
 
 To check third-party notice packaging:

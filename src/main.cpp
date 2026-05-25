@@ -1,7 +1,11 @@
 #include <QGuiApplication>
+#include <QFileInfo>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
 #include <QQuickStyle>
+#include <QTimer>
+#include <QUrl>
+#include <QVariantList>
 #include <QtQml>
 
 #include "history/HistoryModel.h"
@@ -37,6 +41,20 @@ int main(int argc, char *argv[])
     PlayerController player(backend);
     PlaylistModel playlist(&player);
     HistoryModel history(&player);
+    QVariantList startupSources;
+
+    const QStringList arguments = app.arguments();
+    for (int i = 1; i < arguments.size(); ++i) {
+        const QString argument = arguments.at(i).trimmed();
+        if (argument.isEmpty() || argument.startsWith(QLatin1Char('-'))) {
+            continue;
+        }
+
+        const QFileInfo fileInfo(argument);
+        startupSources.append(fileInfo.exists()
+            ? QUrl::fromLocalFile(fileInfo.absoluteFilePath()).toString()
+            : argument);
+    }
 
     QQmlApplicationEngine engine;
     engine.rootContext()->setContextProperty(QStringLiteral("player"), &player);
@@ -50,6 +68,12 @@ int main(int argc, char *argv[])
         []() { QCoreApplication::exit(-1); },
         Qt::QueuedConnection);
     engine.loadFromModule(QStringLiteral("DuckPlayer"), QStringLiteral("Main"));
+
+    if (!startupSources.isEmpty()) {
+        QTimer::singleShot(0, &playlist, [&playlist, startupSources]() {
+            playlist.addSources(startupSources, true);
+        });
+    }
 
     return app.exec();
 }

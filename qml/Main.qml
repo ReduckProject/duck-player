@@ -14,6 +14,8 @@ ApplicationWindow {
     title: "Duck Player"
     color: "#101316"
     readonly property bool embeddedVideoActive: player.backendName.indexOf("mpv") >= 0 && player.source.length > 0
+    readonly property bool canShowPlaylistPanel: width >= 900 && visibility !== Window.FullScreen
+    property bool playlistPanelExpanded: false
 
     function trackIndex(tracks, trackId) {
         for (let i = 0; i < tracks.length; i++) {
@@ -58,6 +60,15 @@ ApplicationWindow {
     Shortcut {
         sequence: "F"
         onActivated: window.visibility = window.visibility === Window.FullScreen ? Window.Windowed : Window.FullScreen
+    }
+
+    Shortcut {
+        sequence: "P"
+        onActivated: {
+            if (window.canShowPlaylistPanel) {
+                window.playlistPanelExpanded = !window.playlistPanelExpanded
+            }
+        }
     }
 
     Shortcut {
@@ -277,6 +288,13 @@ ApplicationWindow {
                     }
 
                     Button {
+                        visible: window.width >= 900
+                        text: playlistPanel.visible ? "Hide List" : "Playlist"
+                        enabled: window.visibility !== Window.FullScreen
+                        onClicked: window.playlistPanelExpanded = !window.playlistPanelExpanded
+                    }
+
+                    Button {
                         text: window.visibility === Window.FullScreen ? "Exit Fullscreen" : "Fullscreen"
                         onClicked: window.visibility = window.visibility === Window.FullScreen ? Window.Windowed : Window.FullScreen
                     }
@@ -340,7 +358,7 @@ ApplicationWindow {
 
         Rectangle {
             id: playlistPanel
-            width: window.width >= 900 && window.visibility !== Window.FullScreen ? 300 : 0
+            width: window.canShowPlaylistPanel && window.playlistPanelExpanded ? 300 : 0
             visible: width > 0
             anchors {
                 top: parent.top
@@ -370,6 +388,11 @@ ApplicationWindow {
                         text: playlist.count
                         color: "#8f9aa7"
                         horizontalAlignment: Text.AlignRight
+                    }
+
+                    Button {
+                        text: "Hide"
+                        onClicked: window.playlistPanelExpanded = false
                     }
                 }
 
