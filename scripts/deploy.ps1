@@ -44,10 +44,21 @@ if (Test-Path $DeployDir) {
 New-Item -ItemType Directory -Path $DeployDir | Out-Null
 Copy-Item -LiteralPath $ExePath -Destination $DeployExe
 
-& $WinDeployQt `
-    --qmldir (Join-Path $ProjectRoot "qml") `
-    --compiler-runtime `
-    $DeployExe
+$previousErrorActionPreference = $ErrorActionPreference
+$ErrorActionPreference = "Continue"
+try {
+    & $WinDeployQt `
+        --qmldir (Join-Path $ProjectRoot "qml") `
+        --compiler-runtime `
+        $DeployExe
+    $winDeployQtExitCode = $LASTEXITCODE
+} finally {
+    $ErrorActionPreference = $previousErrorActionPreference
+}
+
+if ($winDeployQtExitCode -ne 0) {
+    throw "windeployqt failed with exit code $winDeployQtExitCode."
+}
 
 if (-not $SkipMpv) {
     & (Join-Path $PSScriptRoot "package-mpv.ps1") `

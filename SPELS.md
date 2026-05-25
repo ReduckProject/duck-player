@@ -111,6 +111,9 @@ VideoSurfaceItem
 Portable mpv runtime
   Copies a detected mpv.exe runtime beside portable builds so the app can play media without relying on PATH.
 
+Portable smoke check
+  Starts the deployed app from dist\duck-player and verifies it stays alive long enough to close cleanly.
+
 PlaylistService
   Manages queue order, repeat mode, shuffle, and current item.
 

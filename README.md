@@ -153,7 +153,12 @@ Then open:
 .\dist\duck-player\duck-player.exe
 ```
 
+To smoke-check the portable output:
+
+```powershell
+.\scripts\smoke-portable.ps1 -SkipBuild
+```
+
 ## Next Implementation Steps
 
-1. Add portable-build smoke checks.
-2. Replace the process backend with direct `libmpv` integration when dependency packaging is settled.
+1. Replace the process backend with direct `libmpv` integration when dependency packaging is settled.
