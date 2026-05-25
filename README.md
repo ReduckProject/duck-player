@@ -11,6 +11,7 @@ The project currently contains:
 - Playback backend interface
 - Direct libmpv backend loaded from `mpv-2.dll` or `libmpv-2.dll` at runtime
 - mpv process backend with JSON IPC control
+- Open URL dialog wired into the playlist
 - Playlist model with persisted queue state
 - Recent-file history with persisted source list
 - Resume-position persistence
@@ -115,7 +116,7 @@ To see which playback backend the current runtime will select:
 
 ## Playlist
 
-Use `Open` or `Add` to select one or more media files. The playlist is saved with `QSettings`, so the queue and selected index are restored next time the app starts.
+Use `Open` or `Add` to select one or more media files. Use `URL` or `Ctrl+L` to open a network media URL. The playlist is saved with `QSettings`, so the queue and selected index are restored next time the app starts.
 
 Playback position is also stored per source. Reopening the same media resumes from the last saved position unless playback was stopped near the beginning or end.
 
@@ -123,6 +124,7 @@ Current playlist controls:
 
 - Click a playlist item to play it
 - Drag a playlist item to reorder it
+- Use `URL` or `Ctrl+L` to open a network media URL
 - Use `Hide List`, `Playlist`, or `P` to collapse and reopen the side panel
 - Use `Prev` and `Next` to move through the queue
 - Use `Repeat` to cycle between off, all, and one

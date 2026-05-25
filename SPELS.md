@@ -121,6 +121,9 @@ Runtime diagnostics
 Startup media arguments
   Opens command-line file or URL arguments on launch so shell integration and playback smoke checks share the same path.
 
+Open URL dialog
+  Adds a QML input path for network media URLs and routes accepted values into the playlist.
+
 File association scripts
   Register and unregister Duck Player as a current-user Windows Open With target for common media extensions.
 

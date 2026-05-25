@@ -27,6 +27,16 @@ ApplicationWindow {
         return tracks.length > 0 ? 0 : -1
     }
 
+    function openUrlFromDialog() {
+        const source = urlField.text.trim()
+        if (source.length === 0) {
+            return
+        }
+
+        playlist.addSource(source, true)
+        urlField.text = ""
+    }
+
     Shortcut {
         sequence: "Space"
         onActivated: player.playPause()
@@ -76,6 +86,11 @@ ApplicationWindow {
         onActivated: fileDialog.open()
     }
 
+    Shortcut {
+        sequence: "Ctrl+L"
+        onActivated: urlDialog.open()
+    }
+
     FileDialog {
         id: fileDialog
         title: "Open media"
@@ -96,6 +111,35 @@ ApplicationWindow {
             "All files (*)"
         ]
         onAccepted: player.loadSubtitle(selectedFile)
+    }
+
+    Dialog {
+        id: urlDialog
+        title: "Open URL"
+        modal: true
+        width: Math.min(window.width - 64, 560)
+        x: Math.round((window.width - width) / 2)
+        y: Math.round((window.height - height) / 2)
+        standardButtons: Dialog.Open | Dialog.Cancel
+        closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
+
+        onAccepted: window.openUrlFromDialog()
+        onOpened: {
+            urlField.forceActiveFocus()
+            urlField.selectAll()
+        }
+
+        contentItem: ColumnLayout {
+            spacing: 10
+
+            TextField {
+                id: urlField
+                Layout.fillWidth: true
+                placeholderText: "https://example.com/video.mp4"
+                selectByMouse: true
+                onAccepted: urlDialog.accept()
+            }
+        }
     }
 
     Item {
@@ -213,6 +257,11 @@ ApplicationWindow {
                     Button {
                         text: "Open"
                         onClicked: fileDialog.open()
+                    }
+
+                    Button {
+                        text: "URL"
+                        onClicked: urlDialog.open()
                     }
 
                     Button {
