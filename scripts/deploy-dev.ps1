@@ -15,7 +15,7 @@ $WinDeployQt = Join-Path $QtPrefix "bin\windeployqt.exe"
 $ProjectRootFull = [System.IO.Path]::GetFullPath($ProjectRoot)
 $BuildDirFull = [System.IO.Path]::GetFullPath($BuildDir)
 
-if (-not $BuildDirFull.StartsWith($ProjectRootFull, [System.StringComparison]::OrdinalIgnoreCase)) {
+if (-not $BuildDirFull.StartsWith("$ProjectRootFull\", [System.StringComparison]::OrdinalIgnoreCase)) {
     throw "Refusing to deploy outside project root: $BuildDirFull"
 }
 
@@ -33,9 +33,25 @@ if (-not (Test-Path $ExePath)) {
     throw "Executable not found: $ExePath"
 }
 
-& $WinDeployQt `
-    --qmldir (Join-Path $ProjectRoot "qml") `
-    --compiler-runtime `
-    $ExePath
+$previousErrorActionPreference = $ErrorActionPreference
+$ErrorActionPreference = "Continue"
+try {
+    & $WinDeployQt `
+        --qmldir (Join-Path $ProjectRoot "qml") `
+        --compiler-runtime `
+        $ExePath
+    $winDeployQtExitCode = $LASTEXITCODE
+} finally {
+    $ErrorActionPreference = $previousErrorActionPreference
+}
+
+if ($winDeployQtExitCode -ne 0) {
+    throw "windeployqt failed with exit code $winDeployQtExitCode."
+}
+
+$NoticeFile = Join-Path $ProjectRoot "THIRD_PARTY_NOTICES.md"
+if (Test-Path $NoticeFile) {
+    Copy-Item -LiteralPath $NoticeFile -Destination $BuildDir
+}
 
 Write-Host "Development dependencies deployed beside: $ExePath"

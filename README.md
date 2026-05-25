@@ -172,7 +172,13 @@ To smoke-check the portable output:
 .\scripts\smoke-portable.ps1 -SkipBuild
 ```
 
+To check third-party notice packaging:
+
+```powershell
+.\scripts\check-license-packaging.ps1
+```
+
 ## Next Implementation Steps
 
 1. Validate direct libmpv playback with an installed or bundled mpv runtime.
-2. Add packaging and license notes for bundled libmpv/FFmpeg binaries.
+2. Select the Duck Player project license before publishing binary releases.

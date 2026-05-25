@@ -117,6 +117,9 @@ Portable smoke check
 Runtime diagnostics
   Reports whether the current launch will use libmpv, the mpv process backend, or the mock backend.
 
+Third-party notices
+  Tracks Qt, mpv, and FFmpeg packaging obligations and checks that portable builds include notice material.
+
 PlaylistService
   Manages queue order, repeat mode, shuffle, and current item.
 
@@ -202,4 +205,4 @@ Playback libraries can affect distribution rules. Before public release, confirm
 - Qt
 - Any bundled codec or optional component
 
-Avoid committing third-party binaries until the packaging and licensing approach is explicit.
+Avoid committing third-party binaries until the packaging and licensing approach is explicit. Keep `THIRD_PARTY_NOTICES.md` current and run `scripts\check-license-packaging.ps1` before publishing a portable build.

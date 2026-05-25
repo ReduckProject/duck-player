@@ -44,6 +44,11 @@ if (Test-Path $DeployDir) {
 New-Item -ItemType Directory -Path $DeployDir | Out-Null
 Copy-Item -LiteralPath $ExePath -Destination $DeployExe
 
+$NoticeFile = Join-Path $ProjectRoot "THIRD_PARTY_NOTICES.md"
+if (Test-Path $NoticeFile) {
+    Copy-Item -LiteralPath $NoticeFile -Destination $DeployDir
+}
+
 $previousErrorActionPreference = $ErrorActionPreference
 $ErrorActionPreference = "Continue"
 try {
