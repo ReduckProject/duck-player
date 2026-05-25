@@ -1,5 +1,9 @@
 #include "PlayerController.h"
 
+#include <QByteArray>
+#include <QSettings>
+#include <QTimer>
+
 PlayerController::PlayerController(IPlayerBackend *backend, QObject *parent)
     : QObject(parent)
     , m_backend(backend)
@@ -9,6 +13,7 @@ PlayerController::PlayerController(IPlayerBackend *backend, QObject *parent)
     connect(m_backend, &IPlayerBackend::sourceChanged, this, [this](const QUrl &source) {
         m_source = source;
         emit sourceChanged();
+        restoreResumePosition(m_source);
     });
 
     connect(m_backend, &IPlayerBackend::statusChanged, this, [this](IPlayerBackend::PlaybackStatus status) {
@@ -45,6 +50,15 @@ PlayerController::PlayerController(IPlayerBackend *backend, QObject *parent)
         m_errorMessage = message;
         emit errorMessageChanged();
     });
+
+    m_resumeSaveTimer.setInterval(5000);
+    connect(&m_resumeSaveTimer, &QTimer::timeout, this, &PlayerController::saveResumePosition);
+    m_resumeSaveTimer.start();
+}
+
+PlayerController::~PlayerController()
+{
+    saveResumePosition();
 }
 
 QString PlayerController::backendName() const
@@ -125,6 +139,7 @@ void PlayerController::playPause()
 void PlayerController::stop()
 {
     m_backend->stop();
+    clearResumePosition(m_source);
 }
 
 void PlayerController::seek(double seconds)
@@ -196,4 +211,63 @@ QString PlayerController::statusToString(IPlayerBackend::PlaybackStatus status)
     }
 
     return QStringLiteral("Unknown");
+}
+
+QString PlayerController::resumeKey(const QUrl &source)
+{
+    return QString::fromLatin1(source.toString().toUtf8().toBase64(
+        QByteArray::Base64UrlEncoding | QByteArray::OmitTrailingEquals));
+}
+
+void PlayerController::restoreResumePosition(const QUrl &source)
+{
+    if (source.isEmpty()) {
+        return;
+    }
+
+    QSettings settings;
+    settings.beginGroup(QStringLiteral("resume"));
+    const double resumePosition = settings.value(resumeKey(source), 0.0).toDouble();
+    settings.endGroup();
+
+    if (resumePosition < 5.0) {
+        return;
+    }
+
+    QTimer::singleShot(150, this, [this, source, resumePosition]() {
+        if (m_source == source) {
+            seek(resumePosition);
+        }
+    });
+}
+
+void PlayerController::saveResumePosition() const
+{
+    if (m_source.isEmpty() || m_duration <= 0.0) {
+        return;
+    }
+
+    QSettings settings;
+    settings.beginGroup(QStringLiteral("resume"));
+    const QString key = resumeKey(m_source);
+
+    if (m_position < 5.0 || m_position > m_duration - 5.0) {
+        settings.remove(key);
+    } else {
+        settings.setValue(key, m_position);
+    }
+
+    settings.endGroup();
+}
+
+void PlayerController::clearResumePosition(const QUrl &source) const
+{
+    if (source.isEmpty()) {
+        return;
+    }
+
+    QSettings settings;
+    settings.beginGroup(QStringLiteral("resume"));
+    settings.remove(resumeKey(source));
+    settings.endGroup();
 }

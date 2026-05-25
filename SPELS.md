@@ -115,6 +115,9 @@ SettingsService
 
 HistoryService
   Tracks recent files and resume positions.
+
+Resume persistence
+  Stores per-source playback positions and restores them when media is reopened.
 ```
 
 ## Data Model Sketch

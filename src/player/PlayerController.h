@@ -2,6 +2,7 @@
 
 #include <QObject>
 #include <QString>
+#include <QTimer>
 #include <QUrl>
 
 #include "IPlayerBackend.h"
@@ -21,6 +22,7 @@ class PlayerController final : public QObject
 
 public:
     explicit PlayerController(IPlayerBackend *backend, QObject *parent = nullptr);
+    ~PlayerController() override;
 
     QString backendName() const;
     QString source() const;
@@ -57,8 +59,14 @@ signals:
 
 private:
     static QString statusToString(IPlayerBackend::PlaybackStatus status);
+    static QString resumeKey(const QUrl &source);
+
+    void restoreResumePosition(const QUrl &source);
+    void saveResumePosition() const;
+    void clearResumePosition(const QUrl &source) const;
 
     IPlayerBackend *m_backend = nullptr;
+    QTimer m_resumeSaveTimer;
     QUrl m_source;
     IPlayerBackend::PlaybackStatus m_status = IPlayerBackend::PlaybackStatus::Stopped;
     double m_position = 0.0;
