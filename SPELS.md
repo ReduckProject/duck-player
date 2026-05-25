@@ -142,6 +142,9 @@ Project license
 Installer packaging
   Builds a per-user Windows installer with Inno Setup from the deployed portable output.
 
+Release readiness
+  Documents publishing gates and runs build, packaging, license, runtime, portable, playback, and installer-input checks.
+
 PlaylistService
   Manages queue order, repeat mode, shuffle, and current item.
 

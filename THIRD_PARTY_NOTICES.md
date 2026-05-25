@@ -74,6 +74,7 @@ Run these before publishing a portable build:
 .\scripts\deploy.ps1 -MpvPath "C:\Path\To\mpv.exe"
 .\scripts\check-mpv-runtime.ps1 -RequireRealPlayback
 .\scripts\check-license-packaging.ps1 -Strict
+.\scripts\check-release-readiness.ps1 -SkipDeploy
 ```
 
 Run these before publishing an installer build:
@@ -81,4 +82,5 @@ Run these before publishing an installer build:
 ```powershell
 .\scripts\build-installer.ps1
 .\scripts\check-license-packaging.ps1 -Strict
+.\scripts\check-release-readiness.ps1 -SkipDeploy
 ```

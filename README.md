@@ -225,6 +225,12 @@ To check third-party notice packaging:
 .\scripts\check-license-packaging.ps1
 ```
 
+To run the full release readiness gate against an existing portable output:
+
+```powershell
+.\scripts\check-release-readiness.ps1 -SkipDeploy -PlaybackMediaPath "G:\youtube-vedio"
+```
+
 ## Create A Windows Installer
 
 Install Inno Setup 6 and make sure `ISCC.exe` is on `PATH`, or pass its path explicitly:
@@ -246,6 +252,10 @@ dist\installer\DuckPlayer-0.1.0-Setup.exe
 ```
 
 The installer uses a per-user install path, includes `LICENSE.md` and `THIRD_PARTY_NOTICES.md`, and offers optional Open With registration for common media extensions.
+
+## Release Checklist
+
+Use `docs\RELEASE_CHECKLIST.md` before publishing portable or installer builds. It covers versioning, non-commercial license visibility, Qt/mpv/FFmpeg notices, smoke checks, and installer validation.
 
 ## Windows File Associations
 
@@ -275,5 +285,5 @@ To run a temporary association smoke test without touching real media extensions
 
 ## Next Implementation Steps
 
-1. Add a release checklist for publishing portable and installer builds.
-2. Add installer smoke validation once an installer compiler is available in CI or the local environment.
+1. Add installer smoke validation once an installer compiler is available in CI or the local environment.
+2. Add release version stamping across CMake, app metadata, and installer output.
