@@ -46,8 +46,12 @@ Invoke-ReleaseStep "Verify release checklist document" {
 Invoke-ReleaseStep "Verify release version source" {
     $version = Get-ProjectVersion
     $versionHeaderTemplate = Join-Path $ProjectRoot "src\DuckPlayerVersion.h.in"
+    $versionBumpScript = Join-Path $ProjectRoot "scripts\bump-version.ps1"
     if (-not (Test-Path -LiteralPath $versionHeaderTemplate -PathType Leaf)) {
         throw "Missing CMake-generated version header template: $versionHeaderTemplate"
+    }
+    if (-not (Test-Path -LiteralPath $versionBumpScript -PathType Leaf)) {
+        throw "Missing release version bump helper: $versionBumpScript"
     }
 
     Write-Host "Project version: $version"

@@ -4,7 +4,7 @@ This checklist is for publishing Duck Player portable and installer builds.
 
 ## Release Scope
 
-- Confirm the release version in `CMakeLists.txt`; the app metadata and installer output use that version by default.
+- Set the release version with `.\scripts\bump-version.ps1 -Version x.y.z` or `.\scripts\bump-version.ps1 -Bump Patch`; the app metadata and installer output use the CMake version by default.
 - Confirm `README.md`, `SPELS.md`, and `THIRD_PARTY_NOTICES.md` describe the release state.
 - Confirm `LICENSE.md` is present and states `PolyForm-Noncommercial-1.0.0`.
 - Confirm the download page or release notes clearly say commercial use is not permitted.
@@ -52,7 +52,7 @@ Install Inno Setup 6 and run:
 Expected installer output:
 
 ```text
-dist\installer\DuckPlayer-0.1.0-Setup.exe
+dist\installer\DuckPlayer-<version>-Setup.exe
 ```
 
 Before publishing the installer, confirm:

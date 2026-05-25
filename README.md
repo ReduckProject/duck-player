@@ -231,6 +231,19 @@ To run the full release readiness gate against an existing portable output:
 .\scripts\check-release-readiness.ps1 -SkipDeploy -PlaybackMediaPath "G:\youtube-vedio"
 ```
 
+## Bump Release Version
+
+Use the helper to update the CMake project version before preparing a release:
+
+```powershell
+.\scripts\bump-version.ps1 -Bump Patch
+.\scripts\bump-version.ps1 -Bump Minor
+.\scripts\bump-version.ps1 -Version 0.2.0
+.\scripts\bump-version.ps1 -Bump Patch -WhatIf
+```
+
+The app metadata and installer output name use that CMake version by default.
+
 ## Create A Windows Installer
 
 Install Inno Setup 6 and make sure `ISCC.exe` is on `PATH`, or pass its path explicitly:
@@ -250,7 +263,7 @@ If Inno Setup is not installed yet, validate installer inputs without compiling:
 The installer is written to:
 
 ```text
-dist\installer\DuckPlayer-0.1.0-Setup.exe
+dist\installer\DuckPlayer-<version>-Setup.exe
 ```
 
 The installer uses a per-user install path, includes `LICENSE.md` and `THIRD_PARTY_NOTICES.md`, and offers optional Open With registration for common media extensions.
@@ -288,4 +301,4 @@ To run a temporary association smoke test without touching real media extensions
 ## Next Implementation Steps
 
 1. Add installer smoke validation once an installer compiler is available in CI or the local environment.
-2. Add a version bump helper for release preparation.
+2. Add a release notes template for tagged builds.

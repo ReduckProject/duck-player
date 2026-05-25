@@ -148,6 +148,9 @@ Release readiness
 Release version stamping
   Uses the CMake project version for app metadata and installer output naming.
 
+Version bump helper
+  Updates the CMake project version explicitly or by major, minor, or patch increments before release preparation.
+
 PlaylistService
   Manages queue order, repeat mode, shuffle, and current item.
 
