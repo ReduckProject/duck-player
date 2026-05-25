@@ -97,10 +97,10 @@ IPlayerBackend
   Defines the engine boundary.
 
 MpvBackend
-  Wraps libmpv commands, properties, and events.
+  Dynamically loads mpv-2.dll and wraps libmpv commands, properties, and events.
 
 MpvProcessBackend
-  Transitional backend that launches mpv.exe and controls it through JSON IPC.
+  Fallback backend that launches mpv.exe and controls it through JSON IPC.
 
 Track controls
   Expose audio tracks, subtitle tracks, and external subtitle loading from the backend to QML.
@@ -109,7 +109,7 @@ VideoSurfaceItem
   Provides a native child window id for the transitional mpv process backend and keeps the surface aligned with the QML stage.
 
 Portable mpv runtime
-  Copies a detected mpv.exe runtime beside portable builds so the app can play media without relying on PATH.
+  Copies a detected mpv runtime beside portable builds so libmpv and process playback do not rely on PATH.
 
 Portable smoke check
   Starts the deployed app from dist\duck-player and verifies it stays alive long enough to close cleanly.

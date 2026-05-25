@@ -9,6 +9,7 @@ The project currently contains:
 - Qt/QML application scaffold
 - Player controller exposed to QML
 - Playback backend interface
+- Direct libmpv backend loaded from `mpv-2.dll` at runtime
 - mpv process backend with JSON IPC control
 - Playlist model with persisted queue state
 - Resume-position persistence
@@ -16,7 +17,7 @@ The project currently contains:
 - Native video surface handoff for the mpv process backend
 - Mock backend for early UI and control development
 
-If `mpv.exe` is available, Duck Player uses mpv for real playback. If `mpv.exe` is not found, it falls back to the mock backend so the UI remains usable.
+If `mpv-2.dll` is available, Duck Player uses direct libmpv playback. If not, it falls back to the mpv process backend when `mpv.exe` is available, then to the mock backend so the UI remains usable.
 
 ## Requirements
 
@@ -79,7 +80,13 @@ Install mpv to enable real media playback:
 winget install --id shinchiro.mpv --source winget
 ```
 
-Alternatively, put `mpv.exe` beside `duck-player.exe`, put it in `build-mingw\mpv\mpv.exe`, or set:
+Duck Player first looks for `mpv-2.dll` beside `duck-player.exe`, in `mpv\mpv-2.dll`, beside `DUCK_PLAYER_MPV`, or at `DUCK_PLAYER_LIBMPV`:
+
+```powershell
+$env:DUCK_PLAYER_LIBMPV = "C:\Path\To\mpv-2.dll"
+```
+
+If `mpv-2.dll` is not available, Duck Player falls back to the process backend. Put `mpv.exe` beside `duck-player.exe`, put it in `build-mingw\mpv\mpv.exe`, or set:
 
 ```powershell
 $env:DUCK_PLAYER_MPV = "C:\Path\To\mpv.exe"
@@ -119,7 +126,7 @@ Current track controls:
 
 ## Embedded Video Surface
 
-The QML stage creates a native child window and passes its window id to the mpv process backend. When mpv launches, it receives the id through `--wid` so video renders inside the Duck Player window instead of a separate mpv window.
+The QML stage creates a native child window and passes its window id to the libmpv and mpv process backends. The direct backend sets libmpv's `wid` option; the process backend passes the id through `--wid`, so video renders inside the Duck Player window instead of a separate mpv window.
 
 The native video surface follows the QML stage geometry, hides with the parent window, and lets pointer input pass back to QML so Duck Player keeps keyboard focus. Double-click the video stage to toggle fullscreen.
 
@@ -161,4 +168,5 @@ To smoke-check the portable output:
 
 ## Next Implementation Steps
 
-1. Replace the process backend with direct `libmpv` integration when dependency packaging is settled.
+1. Validate direct libmpv playback with an installed or bundled mpv runtime.
+2. Add packaging and license notes for bundled libmpv/FFmpeg binaries.

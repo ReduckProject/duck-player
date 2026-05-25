@@ -29,6 +29,8 @@ qt_add_qml_module(duck-player
         qml/Main.qml
     SOURCES
         src/player/IPlayerBackend.h
+        src/player/MpvLibBackend.cpp
+        src/player/MpvLibBackend.h
         src/player/MpvProcessBackend.cpp
         src/player/MpvProcessBackend.h
         src/player/MockPlayerBackend.cpp

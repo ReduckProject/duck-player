@@ -5,6 +5,7 @@
 #include <QtQml>
 
 #include "player/MpvProcessBackend.h"
+#include "player/MpvLibBackend.h"
 #include "player/MockPlayerBackend.h"
 #include "player/PlayerController.h"
 #include "playlist/PlaylistModel.h"
@@ -21,11 +22,17 @@ int main(int argc, char *argv[])
     QQuickStyle::setStyle(QStringLiteral("Fusion"));
     qmlRegisterType<VideoSurfaceItem>("DuckPlayer", 1, 0, "VideoSurfaceItem");
 
+    MpvLibBackend libMpvBackend;
     MpvProcessBackend mpvBackend;
     MockPlayerBackend mockBackend;
-    IPlayerBackend *backend = mpvBackend.isAvailable()
-        ? static_cast<IPlayerBackend *>(&mpvBackend)
-        : static_cast<IPlayerBackend *>(&mockBackend);
+    IPlayerBackend *backend = nullptr;
+    if (libMpvBackend.isAvailable()) {
+        backend = &libMpvBackend;
+    } else if (mpvBackend.isAvailable()) {
+        backend = &mpvBackend;
+    } else {
+        backend = &mockBackend;
+    }
     PlayerController player(backend);
     PlaylistModel playlist(&player);
 
