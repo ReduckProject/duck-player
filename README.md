@@ -98,6 +98,12 @@ For portable builds, `deploy.ps1` copies a detected mpv runtime into `dist\duck-
 .\scripts\deploy.ps1 -MpvPath "C:\Path\To\mpv.exe"
 ```
 
+To see which playback backend the current runtime will select:
+
+```powershell
+.\scripts\check-mpv-runtime.ps1
+```
+
 ## Playlist
 
 Use `Open` or `Add` to select one or more media files. The playlist is saved with `QSettings`, so the queue and selected index are restored next time the app starts.

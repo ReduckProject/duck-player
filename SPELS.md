@@ -114,6 +114,9 @@ Portable mpv runtime
 Portable smoke check
   Starts the deployed app from dist\duck-player and verifies it stays alive long enough to close cleanly.
 
+Runtime diagnostics
+  Reports whether the current launch will use libmpv, the mpv process backend, or the mock backend.
+
 PlaylistService
   Manages queue order, repeat mode, shuffle, and current item.
 
