@@ -121,6 +121,9 @@ Runtime diagnostics
 Startup media arguments
   Opens command-line file or URL arguments on launch so shell integration and playback smoke checks share the same path.
 
+File association scripts
+  Register and unregister Duck Player as a current-user Windows Open With target for common media extensions.
+
 Third-party notices
   Tracks Qt, mpv, and FFmpeg packaging obligations and checks that portable builds include notice material.
 
@@ -203,8 +206,8 @@ Plan for:
 - Bundled runtime dependencies
 - Clear license documentation
 - Portable build option
+- File association support for portable builds
 - Installer build later
-- File association support after MVP
 
 ## Licensing Notes
 

@@ -202,7 +202,27 @@ To check third-party notice packaging:
 .\scripts\check-license-packaging.ps1
 ```
 
+## Windows File Associations
+
+Portable builds can register Duck Player as an `Open With` option for common media extensions under the current Windows user:
+
+```powershell
+.\scripts\register-file-associations.ps1
+```
+
+To request Duck Player as the default handler where Windows allows user-level defaults:
+
+```powershell
+.\scripts\register-file-associations.ps1 -MakeDefault
+```
+
+To remove these entries:
+
+```powershell
+.\scripts\unregister-file-associations.ps1
+```
+
 ## Next Implementation Steps
 
-1. Validate actual sample-file playback through the bundled libmpv runtime.
+1. Validate Windows file association behavior from Explorer.
 2. Select the Duck Player project license before publishing binary releases.
