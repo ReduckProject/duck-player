@@ -1,0 +1,34 @@
+#include <QGuiApplication>
+#include <QQmlApplicationEngine>
+#include <QQmlContext>
+#include <QQuickStyle>
+
+#include "player/MockPlayerBackend.h"
+#include "player/PlayerController.h"
+
+int main(int argc, char *argv[])
+{
+    QGuiApplication app(argc, argv);
+
+    QCoreApplication::setApplicationName(QStringLiteral("Duck Player"));
+    QCoreApplication::setOrganizationName(QStringLiteral("Duck Player"));
+    QCoreApplication::setApplicationVersion(QStringLiteral("0.1.0"));
+
+    QQuickStyle::setStyle(QStringLiteral("Fusion"));
+
+    MockPlayerBackend backend;
+    PlayerController player(&backend);
+
+    QQmlApplicationEngine engine;
+    engine.rootContext()->setContextProperty(QStringLiteral("player"), &player);
+
+    QObject::connect(
+        &engine,
+        &QQmlApplicationEngine::objectCreationFailed,
+        &app,
+        []() { QCoreApplication::exit(-1); },
+        Qt::QueuedConnection);
+    engine.loadFromModule(QStringLiteral("DuckPlayer"), QStringLiteral("Main"));
+
+    return app.exec();
+}

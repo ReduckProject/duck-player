@@ -1,0 +1,172 @@
+# SPELS.md
+
+## Duck Player Specification
+
+This document captures the initial product and technical direction for Duck Player. The filename follows the requested `SPELS.md` name.
+
+## Product Direction
+
+Duck Player should be a local-first desktop media player focused on:
+
+- Broad audio/video format support
+- Fast startup
+- Clean playback controls
+- Reliable subtitles
+- Good keyboard control
+- Room for advanced playback features later
+
+The project should avoid depending on browser media support as the primary playback engine.
+
+## Recommended Implementation Plan
+
+Use `Qt/QML + C++ + libmpv` for the first production-quality path.
+
+Why this direction:
+
+- `libmpv` gives strong real-world media compatibility through mpv and FFmpeg.
+- Qt/QML provides a mature desktop UI toolkit with good cross-platform support.
+- The player can stay native while still allowing a modern interface.
+- Playback behavior can be expanded through mpv properties, commands, and events.
+
+## Alternatives
+
+### libVLC
+
+Good option for broad format support and a mature media engine. It may be a better fit if the project later needs VLC ecosystem integration.
+
+### Direct FFmpeg
+
+Maximum control, but too expensive for the first version. It requires implementing audio/video sync, rendering, audio output, subtitles, seeking, and hardware decoding behavior manually.
+
+### Web/Electron/Tauri With Browser Media
+
+Fast UI development, but limited native format support unless paired with a native playback backend. Not recommended as the main engine for this project.
+
+## MVP Scope
+
+The first milestone should include:
+
+- Open local media file
+- Open URL
+- Play, pause, stop
+- Seek
+- Volume and mute
+- Playback speed
+- Fullscreen mode
+- Playlist
+- Recent files
+- Basic subtitle loading
+- Keyboard shortcuts
+
+Keyboard shortcut baseline:
+
+```text
+Space       Play / pause
+Left        Seek backward
+Right       Seek forward
+Up          Volume up
+Down        Volume down
+F           Toggle fullscreen
+M           Toggle mute
+Ctrl+O      Open file
+```
+
+## Non-MVP Scope
+
+These should be deferred until the core player is stable:
+
+- Media library scanning
+- Online metadata scraping
+- Plugin system
+- Skin/theme marketplace
+- DLNA/Cast support
+- Advanced audio effects
+- Video filter editor
+- Cloud sync
+
+## Core Modules
+
+```text
+PlayerController
+  Owns the high-level playback workflow.
+
+IPlayerBackend
+  Defines the engine boundary.
+
+MpvBackend
+  Wraps libmpv commands, properties, and events.
+
+PlaylistService
+  Manages queue order, repeat mode, shuffle, and current item.
+
+SubtitleService
+  Loads external subtitles and exposes subtitle track state.
+
+SettingsService
+  Persists user preferences.
+
+HistoryService
+  Tracks recent files and resume positions.
+```
+
+## Data Model Sketch
+
+```text
+MediaItem
+  id
+  pathOrUrl
+  title
+  duration
+  mediaType
+  lastPosition
+
+PlayerState
+  status
+  position
+  duration
+  volume
+  muted
+  playbackRate
+  fullscreen
+  currentItem
+
+PlaylistState
+  items
+  currentIndex
+  repeatMode
+  shuffleEnabled
+```
+
+## Extension Strategy
+
+The first backend should be `MpvBackend`, but the app should depend on `IPlayerBackend`.
+
+This keeps the door open for:
+
+- `VlcBackend`
+- `FfmpegBackend`
+- Test backend for automated UI tests
+- Platform-specific backends if needed
+
+## Packaging Notes
+
+Windows should be the first packaging target.
+
+Plan for:
+
+- Bundled runtime dependencies
+- Clear license documentation
+- Portable build option
+- Installer build later
+- File association support after MVP
+
+## Licensing Notes
+
+Playback libraries can affect distribution rules. Before public release, confirm the exact licenses and build options for:
+
+- libmpv
+- FFmpeg build used by mpv
+- Qt
+- Any bundled codec or optional component
+
+Avoid committing third-party binaries until the packaging and licensing approach is explicit.

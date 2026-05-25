@@ -1,0 +1,194 @@
+#include "PlayerController.h"
+
+PlayerController::PlayerController(IPlayerBackend *backend, QObject *parent)
+    : QObject(parent)
+    , m_backend(backend)
+{
+    Q_ASSERT(m_backend);
+
+    connect(m_backend, &IPlayerBackend::sourceChanged, this, [this](const QUrl &source) {
+        m_source = source;
+        emit sourceChanged();
+    });
+
+    connect(m_backend, &IPlayerBackend::statusChanged, this, [this](IPlayerBackend::PlaybackStatus status) {
+        m_status = status;
+        emit statusChanged();
+    });
+
+    connect(m_backend, &IPlayerBackend::positionChanged, this, [this](double seconds) {
+        m_position = seconds;
+        emit positionChanged();
+    });
+
+    connect(m_backend, &IPlayerBackend::durationChanged, this, [this](double seconds) {
+        m_duration = seconds;
+        emit durationChanged();
+    });
+
+    connect(m_backend, &IPlayerBackend::volumeChanged, this, [this](double volume) {
+        m_volume = volume;
+        emit volumeChanged();
+    });
+
+    connect(m_backend, &IPlayerBackend::mutedChanged, this, [this](bool muted) {
+        m_muted = muted;
+        emit mutedChanged();
+    });
+
+    connect(m_backend, &IPlayerBackend::playbackRateChanged, this, [this](double rate) {
+        m_playbackRate = rate;
+        emit playbackRateChanged();
+    });
+
+    connect(m_backend, &IPlayerBackend::errorOccurred, this, [this](const QString &message) {
+        m_errorMessage = message;
+        emit errorMessageChanged();
+    });
+}
+
+QString PlayerController::source() const
+{
+    return m_source.toDisplayString();
+}
+
+QString PlayerController::status() const
+{
+    return statusToString(m_status);
+}
+
+double PlayerController::position() const
+{
+    return m_position;
+}
+
+double PlayerController::duration() const
+{
+    return m_duration;
+}
+
+double PlayerController::volume() const
+{
+    return m_volume;
+}
+
+bool PlayerController::muted() const
+{
+    return m_muted;
+}
+
+double PlayerController::playbackRate() const
+{
+    return m_playbackRate;
+}
+
+QString PlayerController::errorMessage() const
+{
+    return m_errorMessage;
+}
+
+void PlayerController::open(const QString &source)
+{
+    if (source.trimmed().isEmpty()) {
+        return;
+    }
+
+    const QUrl url = QUrl::fromUserInput(source);
+    m_backend->open(url);
+}
+
+void PlayerController::play()
+{
+    m_backend->play();
+}
+
+void PlayerController::pause()
+{
+    m_backend->pause();
+}
+
+void PlayerController::playPause()
+{
+    if (m_status == IPlayerBackend::PlaybackStatus::Playing) {
+        pause();
+        return;
+    }
+
+    play();
+}
+
+void PlayerController::stop()
+{
+    m_backend->stop();
+}
+
+void PlayerController::seek(double seconds)
+{
+    m_backend->seek(seconds);
+}
+
+void PlayerController::seekRelative(double seconds)
+{
+    seek(m_position + seconds);
+}
+
+void PlayerController::setVolume(double volume)
+{
+    m_backend->setVolume(volume);
+}
+
+void PlayerController::setMuted(bool muted)
+{
+    m_backend->setMuted(muted);
+}
+
+void PlayerController::toggleMuted()
+{
+    setMuted(!m_muted);
+}
+
+void PlayerController::setPlaybackRate(double rate)
+{
+    m_backend->setPlaybackRate(rate);
+}
+
+QString PlayerController::formatTime(double seconds) const
+{
+    if (seconds < 0.0) {
+        seconds = 0.0;
+    }
+
+    const int totalSeconds = static_cast<int>(seconds);
+    const int hours = totalSeconds / 3600;
+    const int minutes = (totalSeconds % 3600) / 60;
+    const int remainingSeconds = totalSeconds % 60;
+
+    if (hours > 0) {
+        return QStringLiteral("%1:%2:%3")
+            .arg(hours)
+            .arg(minutes, 2, 10, QLatin1Char('0'))
+            .arg(remainingSeconds, 2, 10, QLatin1Char('0'));
+    }
+
+    return QStringLiteral("%1:%2")
+        .arg(minutes)
+        .arg(remainingSeconds, 2, 10, QLatin1Char('0'));
+}
+
+QString PlayerController::statusToString(IPlayerBackend::PlaybackStatus status)
+{
+    switch (status) {
+    case IPlayerBackend::PlaybackStatus::Stopped:
+        return QStringLiteral("Stopped");
+    case IPlayerBackend::PlaybackStatus::Playing:
+        return QStringLiteral("Playing");
+    case IPlayerBackend::PlaybackStatus::Paused:
+        return QStringLiteral("Paused");
+    case IPlayerBackend::PlaybackStatus::Buffering:
+        return QStringLiteral("Buffering");
+    case IPlayerBackend::PlaybackStatus::Error:
+        return QStringLiteral("Error");
+    }
+
+    return QStringLiteral("Unknown");
+}

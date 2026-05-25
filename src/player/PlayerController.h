@@ -1,0 +1,68 @@
+#pragma once
+
+#include <QObject>
+#include <QString>
+#include <QUrl>
+
+#include "IPlayerBackend.h"
+
+class PlayerController final : public QObject
+{
+    Q_OBJECT
+    Q_PROPERTY(QString source READ source NOTIFY sourceChanged)
+    Q_PROPERTY(QString status READ status NOTIFY statusChanged)
+    Q_PROPERTY(double position READ position NOTIFY positionChanged)
+    Q_PROPERTY(double duration READ duration NOTIFY durationChanged)
+    Q_PROPERTY(double volume READ volume WRITE setVolume NOTIFY volumeChanged)
+    Q_PROPERTY(bool muted READ muted WRITE setMuted NOTIFY mutedChanged)
+    Q_PROPERTY(double playbackRate READ playbackRate WRITE setPlaybackRate NOTIFY playbackRateChanged)
+    Q_PROPERTY(QString errorMessage READ errorMessage NOTIFY errorMessageChanged)
+
+public:
+    explicit PlayerController(IPlayerBackend *backend, QObject *parent = nullptr);
+
+    QString source() const;
+    QString status() const;
+    double position() const;
+    double duration() const;
+    double volume() const;
+    bool muted() const;
+    double playbackRate() const;
+    QString errorMessage() const;
+
+    Q_INVOKABLE void open(const QString &source);
+    Q_INVOKABLE void play();
+    Q_INVOKABLE void pause();
+    Q_INVOKABLE void playPause();
+    Q_INVOKABLE void stop();
+    Q_INVOKABLE void seek(double seconds);
+    Q_INVOKABLE void seekRelative(double seconds);
+    Q_INVOKABLE void setVolume(double volume);
+    Q_INVOKABLE void setMuted(bool muted);
+    Q_INVOKABLE void toggleMuted();
+    Q_INVOKABLE void setPlaybackRate(double rate);
+    Q_INVOKABLE QString formatTime(double seconds) const;
+
+signals:
+    void sourceChanged();
+    void statusChanged();
+    void positionChanged();
+    void durationChanged();
+    void volumeChanged();
+    void mutedChanged();
+    void playbackRateChanged();
+    void errorMessageChanged();
+
+private:
+    static QString statusToString(IPlayerBackend::PlaybackStatus status);
+
+    IPlayerBackend *m_backend = nullptr;
+    QUrl m_source;
+    IPlayerBackend::PlaybackStatus m_status = IPlayerBackend::PlaybackStatus::Stopped;
+    double m_position = 0.0;
+    double m_duration = 0.0;
+    double m_volume = 80.0;
+    bool m_muted = false;
+    double m_playbackRate = 1.0;
+    QString m_errorMessage;
+};

@@ -1,0 +1,41 @@
+param(
+    [switch]$SkipBuild
+)
+
+$ErrorActionPreference = "Stop"
+
+$ProjectRoot = Split-Path -Parent $PSScriptRoot
+$QtPrefix = "C:\Qt\6.11.1\mingw_64"
+$MingwBin = "C:\Qt\Tools\mingw1310_64\bin"
+$NinjaBin = "C:\Qt\Tools\Ninja"
+$BuildDir = Join-Path $ProjectRoot "build-mingw"
+$ExePath = Join-Path $BuildDir "duck-player.exe"
+$WinDeployQt = Join-Path $QtPrefix "bin\windeployqt.exe"
+
+$ProjectRootFull = [System.IO.Path]::GetFullPath($ProjectRoot)
+$BuildDirFull = [System.IO.Path]::GetFullPath($BuildDir)
+
+if (-not $BuildDirFull.StartsWith($ProjectRootFull, [System.StringComparison]::OrdinalIgnoreCase)) {
+    throw "Refusing to deploy outside project root: $BuildDirFull"
+}
+
+if (-not (Test-Path $WinDeployQt)) {
+    throw "windeployqt not found: $WinDeployQt"
+}
+
+$env:Path = "$MingwBin;$NinjaBin;$QtPrefix\bin;$env:Path"
+
+if (-not $SkipBuild) {
+    & (Join-Path $PSScriptRoot "build.ps1")
+}
+
+if (-not (Test-Path $ExePath)) {
+    throw "Executable not found: $ExePath"
+}
+
+& $WinDeployQt `
+    --qmldir (Join-Path $ProjectRoot "qml") `
+    --compiler-runtime `
+    $ExePath
+
+Write-Host "Development dependencies deployed beside: $ExePath"
