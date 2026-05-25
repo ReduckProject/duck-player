@@ -63,6 +63,16 @@ Before publishing the installer, confirm:
 - Optional Open With registration appears in Windows for common media extensions.
 - Uninstall removes app files, shortcuts, and installer-created file association keys.
 
+## Release Checksums
+
+Run:
+
+```powershell
+.\scripts\write-release-checksums.ps1
+```
+
+Publish `dist\checksums\SHA256SUMS.txt` beside the release artifacts.
+
 ## Release Notes
 
 Use `docs\RELEASE_NOTES_TEMPLATE.md` for tagged release notes. Fill in the version, date, commit, artifact links, verification results, known issues, and non-commercial license notice before publishing.

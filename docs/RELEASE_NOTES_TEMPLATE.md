@@ -10,6 +10,7 @@ Release date: {{YYYY-MM-DD}}
 
 - Portable build: {{portable archive or folder link}}
 - Windows installer: {{installer link}}
+- SHA256 checksums: {{checksum manifest link}}
 
 ## What's New
 
@@ -34,6 +35,7 @@ Release date: {{YYYY-MM-DD}}
 - Installer input validation: {{passed or skipped with reason}}
 - Installer smoke: {{passed or skipped with reason}}
 - License packaging: {{passed or skipped with reason}}
+- Checksums: {{passed or skipped with reason}}
 
 ## License Notice
 

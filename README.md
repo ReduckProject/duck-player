@@ -268,6 +268,20 @@ dist\installer\DuckPlayer-<version>-Setup.exe
 
 The installer uses a per-user install path, includes `LICENSE.md` and `THIRD_PARTY_NOTICES.md`, and offers optional Open With registration for common media extensions.
 
+## Generate Release Checksums
+
+Generate SHA256 checksums for release artifacts before publishing:
+
+```powershell
+.\scripts\write-release-checksums.ps1
+```
+
+By default, the script includes the portable executable and installer when they exist. The checksum manifest is written to:
+
+```text
+dist\checksums\SHA256SUMS.txt
+```
+
 ## Release Checklist
 
 Use `docs\RELEASE_CHECKLIST.md` before publishing portable or installer builds. It covers versioning, non-commercial license visibility, Qt/mpv/FFmpeg notices, smoke checks, installer validation, and release notes.
@@ -303,4 +317,4 @@ To run a temporary association smoke test without touching real media extensions
 ## Next Implementation Steps
 
 1. Add installer smoke validation once an installer compiler is available in CI or the local environment.
-2. Add release artifact checksum generation.
+2. Add portable archive packaging for release downloads.

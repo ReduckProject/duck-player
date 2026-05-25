@@ -118,5 +118,9 @@ if (-not $SkipInstallerPrepare) {
     }
 }
 
+Invoke-ReleaseStep "Generate release checksums" {
+    & (Join-Path $PSScriptRoot "write-release-checksums.ps1")
+}
+
 Write-Host "Release readiness checks passed."
 Write-Host "Manual release gates remain in docs\RELEASE_CHECKLIST.md."

@@ -154,6 +154,9 @@ Version bump helper
 Release notes template
   Provides a tagged-release outline for downloads, changes, verification results, known issues, and non-commercial license notice.
 
+Release checksums
+  Writes a SHA256 manifest for release artifacts so published builds can be verified after download.
+
 PlaylistService
   Manages queue order, repeat mode, shuffle, and current item.
 
