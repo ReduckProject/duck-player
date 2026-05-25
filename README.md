@@ -201,6 +201,18 @@ Then open:
 .\dist\duck-player\duck-player.exe
 ```
 
+To create a versioned portable archive for release downloads:
+
+```powershell
+.\scripts\package-portable.ps1 -SkipDeploy
+```
+
+The archive is written to:
+
+```text
+dist\release\DuckPlayer-<version>-portable.zip
+```
+
 To smoke-check the portable output:
 
 ```powershell
@@ -276,7 +288,7 @@ Generate SHA256 checksums for release artifacts before publishing:
 .\scripts\write-release-checksums.ps1
 ```
 
-By default, the script includes the portable executable and installer when they exist. The checksum manifest is written to:
+By default, the script includes the portable archive, portable executable, and installer when they exist. The checksum manifest is written to:
 
 ```text
 dist\checksums\SHA256SUMS.txt
@@ -317,4 +329,4 @@ To run a temporary association smoke test without touching real media extensions
 ## Next Implementation Steps
 
 1. Add installer smoke validation once an installer compiler is available in CI or the local environment.
-2. Add portable archive packaging for release downloads.
+2. Add release artifact manifest metadata.

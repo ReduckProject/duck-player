@@ -60,6 +60,7 @@ function Resolve-ArtifactFile {
 function Get-DefaultArtifactFiles {
     $version = Get-ProjectVersion
     $candidates = @(
+        (Join-Path $ProjectRoot "dist\release\DuckPlayer-$version-portable.zip"),
         (Join-Path $ProjectRoot "dist\duck-player\duck-player.exe"),
         (Join-Path $ProjectRoot "dist\installer\DuckPlayer-$version-Setup.exe")
     )

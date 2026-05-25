@@ -157,6 +157,9 @@ Release notes template
 Release checksums
   Writes a SHA256 manifest for release artifacts so published builds can be verified after download.
 
+Portable archive packaging
+  Creates a versioned zip of the deployed portable folder and verifies required release files inside it.
+
 PlaylistService
   Manages queue order, repeat mode, shuffle, and current item.
 

@@ -8,7 +8,7 @@ Release date: {{YYYY-MM-DD}}
 
 ## Downloads
 
-- Portable build: {{portable archive or folder link}}
+- Portable archive: {{portable archive link}}
 - Windows installer: {{installer link}}
 - SHA256 checksums: {{checksum manifest link}}
 
@@ -31,6 +31,7 @@ Release date: {{YYYY-MM-DD}}
 - Version: `{{VERSION}}`
 - Commit: `{{COMMIT}}`
 - Portable smoke: {{passed or skipped with reason}}
+- Portable archive: {{passed or skipped with reason}}
 - Playback smoke: {{passed or skipped with reason}}
 - Installer input validation: {{passed or skipped with reason}}
 - Installer smoke: {{passed or skipped with reason}}

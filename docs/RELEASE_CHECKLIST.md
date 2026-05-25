@@ -31,6 +31,7 @@ Expected portable output:
 
 ```text
 dist\duck-player\duck-player.exe
+dist\release\DuckPlayer-<version>-portable.zip
 ```
 
 Before publishing the portable folder, confirm it contains:
@@ -41,6 +42,12 @@ Before publishing the portable folder, confirm it contains:
 - Qt runtime DLLs and QML modules
 - `mpv\mpv.exe` and/or `mpv\libmpv-2.dll`
 - mpv/FFmpeg runtime license files
+
+Create the release archive:
+
+```powershell
+.\scripts\package-portable.ps1 -SkipDeploy
+```
 
 ## Installer Build
 

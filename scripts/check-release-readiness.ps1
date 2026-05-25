@@ -118,6 +118,10 @@ if (-not $SkipInstallerPrepare) {
     }
 }
 
+Invoke-ReleaseStep "Package portable archive" {
+    & (Join-Path $PSScriptRoot "package-portable.ps1") -SkipDeploy
+}
+
 Invoke-ReleaseStep "Generate release checksums" {
     & (Join-Path $PSScriptRoot "write-release-checksums.ps1")
 }
