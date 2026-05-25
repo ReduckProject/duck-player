@@ -4,7 +4,13 @@ This file tracks third-party runtime notices for Duck Player packaging. It is a 
 
 ## Duck Player
 
-Duck Player's own project license has not been selected yet. Do not publish binary releases until the project license is chosen and added to the repository.
+Duck Player's own project code is licensed under the PolyForm Noncommercial License 1.0.0. Commercial use is not permitted under this project license.
+
+Release checklist:
+
+- Include `LICENSE.md` in portable and installer packages.
+- Include this notice file in portable and installer packages.
+- Make the non-commercial license restriction visible on any download page.
 
 ## Qt Runtime
 

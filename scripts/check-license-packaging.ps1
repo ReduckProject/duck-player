@@ -7,6 +7,7 @@ param(
 $ErrorActionPreference = "Stop"
 
 $ProjectRoot = Split-Path -Parent $PSScriptRoot
+$LicenseFile = Join-Path $ProjectRoot "LICENSE.md"
 $NoticeFile = Join-Path $ProjectRoot "THIRD_PARTY_NOTICES.md"
 $AppDirPath = if ([System.IO.Path]::IsPathRooted($AppDir)) {
     $AppDir
@@ -14,6 +15,7 @@ $AppDirPath = if ([System.IO.Path]::IsPathRooted($AppDir)) {
     Join-Path $ProjectRoot $AppDir
 }
 $AppDirFull = [System.IO.Path]::GetFullPath($AppDirPath)
+$PackagedLicense = Join-Path $AppDirFull "LICENSE.md"
 $PackagedNotice = Join-Path $AppDirFull "THIRD_PARTY_NOTICES.md"
 
 function Find-LicenseFiles {
@@ -78,8 +80,14 @@ foreach ($runtimeDir in $runtimeDirs) {
 $runtimeLicenseFiles = @($runtimeLicenseFiles | Sort-Object FullName -Unique)
 
 $issues = @()
+if (-not (Test-Path -LiteralPath $LicenseFile -PathType Leaf)) {
+    $issues += "Missing repository LICENSE.md."
+}
 if (-not (Test-Path -LiteralPath $NoticeFile -PathType Leaf)) {
     $issues += "Missing repository THIRD_PARTY_NOTICES.md."
+}
+if ($appExists -and -not (Test-Path -LiteralPath $PackagedLicense -PathType Leaf)) {
+    $issues += "Portable output is missing LICENSE.md."
 }
 if ($appExists -and -not (Test-Path -LiteralPath $PackagedNotice -PathType Leaf)) {
     $issues += "Portable output is missing THIRD_PARTY_NOTICES.md."
@@ -90,7 +98,9 @@ if ($mpvFiles.Count -gt 0 -and $runtimeLicenseFiles.Count -eq 0) {
 
 $result = [ordered]@{
     appDir = $AppDirFull
+    repositoryLicense = (Test-Path -LiteralPath $LicenseFile -PathType Leaf)
     repositoryNotice = (Test-Path -LiteralPath $NoticeFile -PathType Leaf)
+    packagedLicense = (Test-Path -LiteralPath $PackagedLicense -PathType Leaf)
     packagedNotice = (Test-Path -LiteralPath $PackagedNotice -PathType Leaf)
     qtDllCount = $qtDlls.Count
     mpvRuntimeFiles = @($mpvFiles | ForEach-Object { $_.FullName })
@@ -102,7 +112,9 @@ if ($Json) {
     $result | ConvertTo-Json -Depth 3
 } else {
     Write-Host "App dir: $($result.appDir)"
+    Write-Host "Repository license: $($result.repositoryLicense)"
     Write-Host "Repository notice: $($result.repositoryNotice)"
+    Write-Host "Packaged license: $($result.packagedLicense)"
     Write-Host "Packaged notice: $($result.packagedNotice)"
     Write-Host "Qt DLL count: $($result.qtDllCount)"
     Write-Host "mpv runtime files: $($result.mpvRuntimeFiles.Count)"

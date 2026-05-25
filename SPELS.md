@@ -136,6 +136,9 @@ File association smoke check
 Third-party notices
   Tracks Qt, mpv, and FFmpeg packaging obligations and checks that portable builds include notice material.
 
+Project license
+  Uses PolyForm Noncommercial 1.0.0 for Duck Player's own code and packages LICENSE.md with builds.
+
 PlaylistService
   Manages queue order, repeat mode, shuffle, and current item.
 

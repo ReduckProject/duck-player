@@ -21,9 +21,16 @@ The project currently contains:
 - Resume-position persistence
 - Audio and subtitle track controls
 - Native video surface handoff for the mpv process backend
+- Non-commercial project license and packaged license checks
 - Mock backend for early UI and control development
 
 If `mpv-2.dll` or `libmpv-2.dll` is available, Duck Player uses direct libmpv playback. If not, it falls back to the mpv process backend when `mpv.exe` is available, then to the mock backend so the UI remains usable.
+
+## License
+
+Duck Player is licensed under the PolyForm Noncommercial License 1.0.0. Commercial use is not permitted under this project license. This is a source-available non-commercial license, not an OSI-approved open-source license.
+
+See `LICENSE.md` for the full terms.
 
 ## Requirements
 
@@ -246,5 +253,5 @@ To run a temporary association smoke test without touching real media extensions
 
 ## Next Implementation Steps
 
-1. Select the Duck Player project license before publishing binary releases.
-2. Add installer packaging once the license choice is settled.
+1. Add installer packaging.
+2. Add a release checklist for publishing portable and installer builds.

@@ -50,6 +50,11 @@ if (Test-Path $NoticeFile) {
     Copy-Item -LiteralPath $NoticeFile -Destination $DeployDir
 }
 
+$LicenseFile = Join-Path $ProjectRoot "LICENSE.md"
+if (Test-Path $LicenseFile) {
+    Copy-Item -LiteralPath $LicenseFile -Destination $DeployDir
+}
+
 $previousErrorActionPreference = $ErrorActionPreference
 $ErrorActionPreference = "Continue"
 try {

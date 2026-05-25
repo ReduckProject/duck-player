@@ -57,6 +57,11 @@ if (Test-Path $NoticeFile) {
     Copy-Item -LiteralPath $NoticeFile -Destination $BuildDir
 }
 
+$LicenseFile = Join-Path $ProjectRoot "LICENSE.md"
+if (Test-Path $LicenseFile) {
+    Copy-Item -LiteralPath $LicenseFile -Destination $BuildDir
+}
+
 if (-not $SkipMpv) {
     & (Join-Path $PSScriptRoot "package-mpv.ps1") `
         -DestinationDir "build-mingw\mpv" `
