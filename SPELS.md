@@ -151,6 +151,9 @@ Release version stamping
 Version bump helper
   Updates the CMake project version explicitly or by major, minor, or patch increments before release preparation.
 
+Release notes template
+  Provides a tagged-release outline for downloads, changes, verification results, known issues, and non-commercial license notice.
+
 PlaylistService
   Manages queue order, repeat mode, shuffle, and current item.
 

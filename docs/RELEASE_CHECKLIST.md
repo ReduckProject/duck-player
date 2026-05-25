@@ -6,6 +6,7 @@ This checklist is for publishing Duck Player portable and installer builds.
 
 - Set the release version with `.\scripts\bump-version.ps1 -Version x.y.z` or `.\scripts\bump-version.ps1 -Bump Patch`; the app metadata and installer output use the CMake version by default.
 - Confirm `README.md`, `SPELS.md`, and `THIRD_PARTY_NOTICES.md` describe the release state.
+- Draft tagged release notes from `docs\RELEASE_NOTES_TEMPLATE.md`.
 - Confirm `LICENSE.md` is present and states `PolyForm-Noncommercial-1.0.0`.
 - Confirm the download page or release notes clearly say commercial use is not permitted.
 
@@ -61,6 +62,10 @@ Before publishing the installer, confirm:
 - The installed app launches without extra PATH setup.
 - Optional Open With registration appears in Windows for common media extensions.
 - Uninstall removes app files, shortcuts, and installer-created file association keys.
+
+## Release Notes
+
+Use `docs\RELEASE_NOTES_TEMPLATE.md` for tagged release notes. Fill in the version, date, commit, artifact links, verification results, known issues, and non-commercial license notice before publishing.
 
 ## Final Smoke Checks
 

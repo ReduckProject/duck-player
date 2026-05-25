@@ -270,7 +270,9 @@ The installer uses a per-user install path, includes `LICENSE.md` and `THIRD_PAR
 
 ## Release Checklist
 
-Use `docs\RELEASE_CHECKLIST.md` before publishing portable or installer builds. It covers versioning, non-commercial license visibility, Qt/mpv/FFmpeg notices, smoke checks, and installer validation.
+Use `docs\RELEASE_CHECKLIST.md` before publishing portable or installer builds. It covers versioning, non-commercial license visibility, Qt/mpv/FFmpeg notices, smoke checks, installer validation, and release notes.
+
+Use `docs\RELEASE_NOTES_TEMPLATE.md` when drafting tagged release notes so download links, verification results, known issues, and license notices stay consistent.
 
 ## Windows File Associations
 
@@ -301,4 +303,4 @@ To run a temporary association smoke test without touching real media extensions
 ## Next Implementation Steps
 
 1. Add installer smoke validation once an installer compiler is available in CI or the local environment.
-2. Add a release notes template for tagged builds.
+2. Add release artifact checksum generation.

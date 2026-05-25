@@ -14,6 +14,7 @@ $ErrorActionPreference = "Stop"
 $ProjectRoot = Split-Path -Parent $PSScriptRoot
 $PortableExe = Join-Path $ProjectRoot "dist\duck-player\duck-player.exe"
 $ReleaseChecklist = Join-Path $ProjectRoot "docs\RELEASE_CHECKLIST.md"
+$ReleaseNotesTemplate = Join-Path $ProjectRoot "docs\RELEASE_NOTES_TEMPLATE.md"
 
 function Get-ProjectVersion {
     $cmakeLists = Join-Path $ProjectRoot "CMakeLists.txt"
@@ -37,9 +38,12 @@ function Invoke-ReleaseStep {
     Write-Host "OK: $Name"
 }
 
-Invoke-ReleaseStep "Verify release checklist document" {
+Invoke-ReleaseStep "Verify release documents" {
     if (-not (Test-Path -LiteralPath $ReleaseChecklist -PathType Leaf)) {
         throw "Missing release checklist: $ReleaseChecklist"
+    }
+    if (-not (Test-Path -LiteralPath $ReleaseNotesTemplate -PathType Leaf)) {
+        throw "Missing release notes template: $ReleaseNotesTemplate"
     }
 }
 
