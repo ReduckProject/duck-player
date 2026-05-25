@@ -106,7 +106,7 @@ Track controls
   Expose audio tracks, subtitle tracks, and external subtitle loading from the backend to QML.
 
 VideoSurfaceItem
-  Provides a native child window id for the transitional mpv process backend.
+  Provides a native child window id for the transitional mpv process backend and keeps the surface aligned with the QML stage.
 
 Portable mpv runtime
   Copies a detected mpv.exe runtime beside portable builds so the app can play media without relying on PATH.

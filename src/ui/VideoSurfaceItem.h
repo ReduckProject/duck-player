@@ -2,8 +2,11 @@
 
 #include <QPointer>
 #include <QQuickItem>
+#include <QVector>
 #include <QString>
 #include <QWindow>
+
+class QQuickWindow;
 
 class VideoSurfaceItem : public QQuickItem
 {
@@ -24,10 +27,13 @@ protected:
     void itemChange(ItemChange change, const ItemChangeData &value) override;
 
 private:
+    void attachQuickWindow(QQuickWindow *quickWindow);
     void ensureSurfaceWindow();
     void syncSurfaceWindow();
     void destroySurfaceWindow();
 
+    QPointer<QQuickWindow> m_quickWindow;
     QPointer<QWindow> m_surfaceWindow;
+    QVector<QMetaObject::Connection> m_windowConnections;
     QString m_windowId;
 };

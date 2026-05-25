@@ -92,6 +92,8 @@ ApplicationWindow {
 
         Rectangle {
             id: stage
+            focus: true
+            activeFocusOnTab: true
             anchors {
                 top: parent.top
                 left: parent.left
@@ -107,6 +109,14 @@ ApplicationWindow {
                 onWindowIdChanged: player.setVideoWindowId(windowId)
 
                 Component.onCompleted: player.setVideoWindowId(windowId)
+            }
+
+            MouseArea {
+                anchors.fill: parent
+                acceptedButtons: Qt.LeftButton
+                visible: window.embeddedVideoActive
+                onPressed: stage.forceActiveFocus(Qt.MouseFocusReason)
+                onDoubleClicked: window.visibility = window.visibility === Window.FullScreen ? Window.Windowed : Window.FullScreen
             }
 
             Column {

@@ -120,6 +120,8 @@ Current track controls:
 
 The QML stage creates a native child window and passes its window id to the mpv process backend. When mpv launches, it receives the id through `--wid` so video renders inside the Duck Player window instead of a separate mpv window.
 
+The native video surface follows the QML stage geometry, hides with the parent window, and lets pointer input pass back to QML so Duck Player keeps keyboard focus. Double-click the video stage to toggle fullscreen.
+
 ## Make The Build Output Double-Clickable
 
 The build output depends on Qt DLLs. If you open `build-mingw\duck-player.exe` directly, Windows may report missing Qt dependencies until the Qt runtime is deployed beside it.
@@ -152,7 +154,6 @@ Then open:
 
 ## Next Implementation Steps
 
-1. Improve the embedded video surface sizing and focus behavior.
-2. Add drag-and-drop playlist reordering.
-3. Add portable-build smoke checks.
-4. Replace the process backend with direct `libmpv` integration when dependency packaging is settled.
+1. Add drag-and-drop playlist reordering.
+2. Add portable-build smoke checks.
+3. Replace the process backend with direct `libmpv` integration when dependency packaging is settled.

@@ -8,7 +8,10 @@ VideoSurfaceItem::VideoSurfaceItem(QQuickItem *parent)
     setFlag(QQuickItem::ItemHasContents, false);
 
     connect(this, &QQuickItem::visibleChanged, this, &VideoSurfaceItem::syncSurfaceWindow);
-    connect(this, &QQuickItem::windowChanged, this, &VideoSurfaceItem::syncSurfaceWindow);
+    connect(this, &QQuickItem::windowChanged, this, [this](QQuickWindow *quickWindow) {
+        attachQuickWindow(quickWindow);
+        syncSurfaceWindow();
+    });
 }
 
 VideoSurfaceItem::~VideoSurfaceItem()
@@ -35,6 +38,34 @@ void VideoSurfaceItem::itemChange(ItemChange change, const ItemChangeData &value
     }
 }
 
+void VideoSurfaceItem::attachQuickWindow(QQuickWindow *quickWindow)
+{
+    if (m_quickWindow == quickWindow) {
+        return;
+    }
+
+    for (const QMetaObject::Connection &connection : std::as_const(m_windowConnections)) {
+        disconnect(connection);
+    }
+    m_windowConnections.clear();
+    m_quickWindow = quickWindow;
+
+    if (!quickWindow) {
+        return;
+    }
+
+    m_windowConnections.append(connect(
+        quickWindow, &QQuickWindow::visibleChanged, this, &VideoSurfaceItem::syncSurfaceWindow));
+    m_windowConnections.append(connect(
+        quickWindow, &QQuickWindow::visibilityChanged, this, &VideoSurfaceItem::syncSurfaceWindow));
+    m_windowConnections.append(connect(
+        quickWindow, &QQuickWindow::widthChanged, this, &VideoSurfaceItem::syncSurfaceWindow));
+    m_windowConnections.append(connect(
+        quickWindow, &QQuickWindow::heightChanged, this, &VideoSurfaceItem::syncSurfaceWindow));
+    m_windowConnections.append(connect(
+        quickWindow, &QQuickWindow::screenChanged, this, &VideoSurfaceItem::syncSurfaceWindow));
+}
+
 void VideoSurfaceItem::ensureSurfaceWindow()
 {
     if (m_surfaceWindow) {
@@ -42,7 +73,8 @@ void VideoSurfaceItem::ensureSurfaceWindow()
     }
 
     auto *surfaceWindow = new QWindow();
-    surfaceWindow->setFlags(Qt::FramelessWindowHint);
+    surfaceWindow->setFlags(Qt::FramelessWindowHint | Qt::SubWindow | Qt::WindowTransparentForInput);
+    surfaceWindow->setTitle(QStringLiteral("Duck Player Video Surface"));
     surfaceWindow->create();
 
     m_surfaceWindow = surfaceWindow;
@@ -52,7 +84,8 @@ void VideoSurfaceItem::ensureSurfaceWindow()
 
 void VideoSurfaceItem::syncSurfaceWindow()
 {
-    if (!window()) {
+    auto *quickWindow = window();
+    if (!quickWindow) {
         if (m_surfaceWindow) {
             m_surfaceWindow->hide();
         }
@@ -64,21 +97,24 @@ void VideoSurfaceItem::syncSurfaceWindow()
         return;
     }
 
-    if (m_surfaceWindow->parent() != window()) {
-        m_surfaceWindow->setParent(window());
+    if (m_surfaceWindow->parent() != quickWindow) {
+        m_surfaceWindow->setParent(quickWindow);
     }
 
-    if (!isVisible() || width() <= 0.0 || height() <= 0.0) {
+    if (!isVisible()
+        || !quickWindow->isVisible()
+        || quickWindow->visibility() == QWindow::Minimized
+        || width() <= 0.0
+        || height() <= 0.0) {
         m_surfaceWindow->hide();
         return;
     }
 
     const QRectF sceneRect = mapRectToScene(QRectF(0.0, 0.0, width(), height()));
-    m_surfaceWindow->setGeometry(
-        qRound(sceneRect.x()),
-        qRound(sceneRect.y()),
-        qMax(1, qRound(sceneRect.width())),
-        qMax(1, qRound(sceneRect.height())));
+    QRect surfaceGeometry = sceneRect.toAlignedRect();
+    surfaceGeometry.setWidth(qMax(1, surfaceGeometry.width()));
+    surfaceGeometry.setHeight(qMax(1, surfaceGeometry.height()));
+    m_surfaceWindow->setGeometry(surfaceGeometry);
     m_surfaceWindow->show();
 }
 
