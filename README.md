@@ -12,6 +12,7 @@ The project currently contains:
 - Direct libmpv backend loaded from `mpv-2.dll` or `libmpv-2.dll` at runtime
 - mpv process backend with JSON IPC control
 - Open URL dialog wired into the playlist
+- Window-level drag-and-drop media opening
 - Playlist model with persisted queue state
 - Single-item removal for playlist and recent lists
 - Recent-file history with persisted source list
@@ -126,6 +127,7 @@ Playback position is also stored per source. Reopening the same media resumes fr
 Current playlist controls:
 
 - Click a playlist item to play it
+- Drag media files into the window to add and play them
 - Drag a playlist item to reorder it
 - Use `X` on a row to remove a playlist item
 - Use `URL` or `Ctrl+L` to open a network media URL

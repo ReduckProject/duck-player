@@ -18,6 +18,7 @@ ApplicationWindow {
     readonly property bool canShowPlaylistPanel: width >= 900 && visibility !== Window.FullScreen
     property bool windowSettingsReady: false
     property bool playlistPanelExpanded: false
+    property bool dropActive: false
 
     function applyWindowSettings() {
         if (windowSettings.windowX >= 0) {
@@ -71,6 +72,17 @@ ApplicationWindow {
 
         playlist.addSource(source, true)
         urlField.text = ""
+    }
+
+    function openDroppedUrls(urls) {
+        const sources = []
+        for (let i = 0; i < urls.length; i++) {
+            sources.push(urls[i].toString())
+        }
+
+        if (sources.length > 0) {
+            playlist.addSources(sources, true)
+        }
     }
 
     onXChanged: saveWindowSettings()
@@ -208,6 +220,26 @@ ApplicationWindow {
     Item {
         anchors.fill: parent
 
+        DropArea {
+            anchors.fill: parent
+            z: 20
+
+            onEntered: function(drag) {
+                if (drag.hasUrls) {
+                    drag.accepted = true
+                    window.dropActive = true
+                }
+            }
+            onExited: window.dropActive = false
+            onDropped: function(drop) {
+                window.dropActive = false
+                if (drop.hasUrls) {
+                    window.openDroppedUrls(drop.urls)
+                    drop.acceptProposedAction()
+                }
+            }
+        }
+
         Rectangle {
             id: stage
             focus: true
@@ -267,6 +299,15 @@ ApplicationWindow {
                     font.pixelSize: 14
                 }
             }
+        }
+
+        Rectangle {
+            anchors.fill: stage
+            visible: window.dropActive
+            z: 19
+            color: "#334c5c66"
+            border.color: "#7de2c8"
+            border.width: 2
         }
 
         Rectangle {

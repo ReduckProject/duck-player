@@ -124,6 +124,9 @@ Startup media arguments
 Open URL dialog
   Adds a QML input path for network media URLs and routes accepted values into the playlist.
 
+Drag-and-drop opening
+  Accepts dropped media URLs at the window level and routes them through the playlist open path.
+
 File association scripts
   Register and unregister Duck Player as a current-user Windows Open With target for common media extensions.
 
