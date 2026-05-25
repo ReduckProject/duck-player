@@ -6,9 +6,9 @@ import QtQuick.Layouts
 ApplicationWindow {
     id: window
 
-    width: 1120
-    height: 700
-    minimumWidth: 760
+    width: 1180
+    height: 720
+    minimumWidth: 780
     minimumHeight: 520
     visible: true
     title: "Duck Player"
@@ -57,14 +57,12 @@ ApplicationWindow {
     FileDialog {
         id: fileDialog
         title: "Open media"
+        fileMode: FileDialog.OpenFiles
         nameFilters: [
             "Media files (*.mp4 *.mkv *.mov *.avi *.webm *.mp3 *.flac *.wav *.aac *.ogg)",
             "All files (*)"
         ]
-        onAccepted: {
-            player.open(selectedFile)
-            player.play()
-        }
+        onAccepted: playlist.addSources(selectedFiles, true)
     }
 
     Item {
@@ -75,7 +73,7 @@ ApplicationWindow {
             anchors {
                 top: parent.top
                 left: parent.left
-                right: parent.right
+                right: playlistPanel.visible ? playlistPanel.left : parent.right
                 bottom: controls.top
             }
             color: "#080a0c"
@@ -104,7 +102,7 @@ ApplicationWindow {
 
                 Label {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    text: player.status + " · " + player.backendName
+                    text: player.status + " - " + player.backendName
                     color: "#7de2c8"
                     font.pixelSize: 14
                 }
@@ -116,7 +114,7 @@ ApplicationWindow {
             height: 154
             anchors {
                 left: parent.left
-                right: parent.right
+                right: playlistPanel.visible ? playlistPanel.left : parent.right
                 bottom: parent.bottom
             }
             color: "#171b20"
@@ -165,8 +163,20 @@ ApplicationWindow {
                     }
 
                     Button {
+                        text: "Prev"
+                        enabled: playlist.hasPrevious
+                        onClicked: playlist.previous()
+                    }
+
+                    Button {
                         text: player.status === "Playing" ? "Pause" : "Play"
                         onClicked: player.playPause()
+                    }
+
+                    Button {
+                        text: "Next"
+                        enabled: playlist.hasNext
+                        onClicked: playlist.next()
                     }
 
                     Button {
@@ -226,6 +236,105 @@ ApplicationWindow {
                     color: "#ff9f9f"
                     elide: Text.ElideRight
                     Layout.fillWidth: true
+                }
+            }
+        }
+
+        Rectangle {
+            id: playlistPanel
+            width: window.width >= 900 && window.visibility !== Window.FullScreen ? 300 : 0
+            visible: width > 0
+            anchors {
+                top: parent.top
+                right: parent.right
+                bottom: parent.bottom
+            }
+            color: "#11161b"
+
+            ColumnLayout {
+                anchors.fill: parent
+                anchors.margins: 14
+                spacing: 10
+
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: 8
+
+                    Label {
+                        text: "Playlist"
+                        color: "#f4f7fb"
+                        font.pixelSize: 18
+                        font.weight: Font.DemiBold
+                        Layout.fillWidth: true
+                    }
+
+                    Label {
+                        text: playlist.count
+                        color: "#8f9aa7"
+                        horizontalAlignment: Text.AlignRight
+                    }
+                }
+
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: 8
+
+                    Button {
+                        text: "Add"
+                        Layout.fillWidth: true
+                        onClicked: fileDialog.open()
+                    }
+
+                    Button {
+                        text: "Clear"
+                        enabled: playlist.count > 0
+                        Layout.fillWidth: true
+                        onClicked: playlist.clear()
+                    }
+                }
+
+                ListView {
+                    id: playlistView
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    clip: true
+                    spacing: 4
+                    model: playlist
+                    currentIndex: playlist.currentIndex
+
+                    delegate: ItemDelegate {
+                        id: playlistItem
+                        required property int index
+                        required property string title
+                        required property string source
+                        required property bool active
+
+                        width: playlistView.width
+                        height: 54
+                        highlighted: active
+                        onClicked: playlist.playIndex(index)
+
+                        contentItem: Column {
+                            spacing: 4
+
+                            Label {
+                                width: playlistItem.width - 24
+                                text: playlistItem.title
+                                color: playlistItem.active ? "#7de2c8" : "#d7dee8"
+                                elide: Text.ElideRight
+                                font.pixelSize: 14
+                                font.weight: playlistItem.active ? Font.DemiBold : Font.Normal
+                            }
+
+                            Label {
+                                width: playlistItem.width - 24
+                                text: playlistItem.source
+                                color: "#7c8794"
+                                elide: Text.ElideMiddle
+                                font.pixelSize: 11
+                            }
+                        }
+                    }
                 }
             }
         }

@@ -10,6 +10,7 @@ The project currently contains:
 - Player controller exposed to QML
 - Playback backend interface
 - mpv process backend with JSON IPC control
+- Playlist model with persisted queue state
 - Mock backend for early UI and control development
 
 If `mpv.exe` is available, Duck Player uses mpv for real playback. If `mpv.exe` is not found, it falls back to the mock backend so the UI remains usable.
@@ -81,6 +82,16 @@ Alternatively, put `mpv.exe` beside `duck-player.exe`, put it in `build-mingw\mp
 $env:DUCK_PLAYER_MPV = "C:\Path\To\mpv.exe"
 ```
 
+## Playlist
+
+Use `Open` or `Add` to select one or more media files. The playlist is saved with `QSettings`, so the queue and selected index are restored next time the app starts.
+
+Current playlist controls:
+
+- Click a playlist item to play it
+- Use `Prev` and `Next` to move through the queue
+- Use `Clear` to stop playback and empty the queue
+
 ## Make The Build Output Double-Clickable
 
 The build output depends on Qt DLLs. If you open `build-mingw\duck-player.exe` directly, Windows may report missing Qt dependencies until the Qt runtime is deployed beside it.
@@ -113,7 +124,7 @@ Then open:
 
 ## Next Implementation Steps
 
-1. Embed the mpv render target into the Qt window.
-2. Add playlist and recent-file persistence.
-3. Add subtitle and audio-track controls.
+1. Add resume-position persistence.
+2. Add subtitle and audio-track controls.
+3. Embed the mpv render target into the Qt window.
 4. Replace the process backend with direct `libmpv` integration when dependency packaging is settled.

@@ -16,6 +16,7 @@ The preferred first implementation path is:
 - Keep playback logic separate from UI components.
 - Build around a backend adapter interface instead of calling libmpv directly from every screen.
 - Prefer small, testable services for playlist, history, metadata, subtitles, shortcuts, and settings.
+- Keep QML-facing models narrow and state-focused; player commands should still flow through controller/backend boundaries.
 - Avoid committing IDE, machine-local, generated, or dependency files.
 - Keep user-facing behavior stable before adding advanced features.
 

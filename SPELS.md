@@ -104,6 +104,9 @@ MpvProcessBackend
 PlaylistService
   Manages queue order, repeat mode, shuffle, and current item.
 
+PlaylistModel
+  Exposes the current queue to QML and persists the queue with QSettings.
+
 SubtitleService
   Loads external subtitles and exposes subtitle track state.
 

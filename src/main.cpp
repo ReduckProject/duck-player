@@ -6,6 +6,7 @@
 #include "player/MpvProcessBackend.h"
 #include "player/MockPlayerBackend.h"
 #include "player/PlayerController.h"
+#include "playlist/PlaylistModel.h"
 
 int main(int argc, char *argv[])
 {
@@ -23,9 +24,11 @@ int main(int argc, char *argv[])
         ? static_cast<IPlayerBackend *>(&mpvBackend)
         : static_cast<IPlayerBackend *>(&mockBackend);
     PlayerController player(backend);
+    PlaylistModel playlist(&player);
 
     QQmlApplicationEngine engine;
     engine.rootContext()->setContextProperty(QStringLiteral("player"), &player);
+    engine.rootContext()->setContextProperty(QStringLiteral("playlist"), &playlist);
 
     QObject::connect(
         &engine,
