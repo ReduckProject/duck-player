@@ -108,6 +108,9 @@ Track controls
 VideoSurfaceItem
   Provides a native child window id for the transitional mpv process backend.
 
+Portable mpv runtime
+  Copies a detected mpv.exe runtime beside portable builds so the app can play media without relying on PATH.
+
 PlaylistService
   Manages queue order, repeat mode, shuffle, and current item.
 

@@ -1,5 +1,7 @@
 param(
-    [switch]$SkipBuild
+    [switch]$SkipBuild,
+    [switch]$SkipMpv,
+    [string]$MpvPath
 )
 
 $ErrorActionPreference = "Stop"
@@ -17,7 +19,7 @@ $WinDeployQt = Join-Path $QtPrefix "bin\windeployqt.exe"
 $ProjectRootFull = [System.IO.Path]::GetFullPath($ProjectRoot)
 $DeployDirFull = [System.IO.Path]::GetFullPath($DeployDir)
 
-if (-not $DeployDirFull.StartsWith($ProjectRootFull, [System.StringComparison]::OrdinalIgnoreCase)) {
+if (-not $DeployDirFull.StartsWith("$ProjectRootFull\", [System.StringComparison]::OrdinalIgnoreCase)) {
     throw "Refusing to deploy outside project root: $DeployDirFull"
 }
 
@@ -46,5 +48,11 @@ Copy-Item -LiteralPath $ExePath -Destination $DeployExe
     --qmldir (Join-Path $ProjectRoot "qml") `
     --compiler-runtime `
     $DeployExe
+
+if (-not $SkipMpv) {
+    & (Join-Path $PSScriptRoot "package-mpv.ps1") `
+        -DestinationDir "dist\duck-player\mpv" `
+        -MpvPath $MpvPath
+}
 
 Write-Host "Deployed: $DeployExe"

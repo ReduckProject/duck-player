@@ -85,6 +85,12 @@ Alternatively, put `mpv.exe` beside `duck-player.exe`, put it in `build-mingw\mp
 $env:DUCK_PLAYER_MPV = "C:\Path\To\mpv.exe"
 ```
 
+For portable builds, `deploy.ps1` copies a detected mpv runtime into `dist\duck-player\mpv`. You can pass an explicit mpv path:
+
+```powershell
+.\scripts\deploy.ps1 -MpvPath "C:\Path\To\mpv.exe"
+```
+
 ## Playlist
 
 Use `Open` or `Add` to select one or more media files. The playlist is saved with `QSettings`, so the queue and selected index are restored next time the app starts.
@@ -146,7 +152,7 @@ Then open:
 
 ## Next Implementation Steps
 
-1. Package an optional mpv runtime for portable builds.
-2. Improve the embedded video surface sizing and focus behavior.
-3. Add drag-and-drop playlist reordering.
+1. Improve the embedded video surface sizing and focus behavior.
+2. Add drag-and-drop playlist reordering.
+3. Add portable-build smoke checks.
 4. Replace the process backend with direct `libmpv` integration when dependency packaging is settled.
