@@ -160,6 +160,9 @@ SettingsService
 Playback preferences
   Restores volume, mute, and playback speed on startup and applies them to libmpv or the mpv process backend.
 
+Window layout preferences
+  Restores the normal window geometry and playlist panel expanded state between launches.
+
 HistoryService
   Tracks recent files and resume positions.
 

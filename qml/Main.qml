@@ -1,13 +1,14 @@
 import QtQuick
 import QtQuick.Controls
+import QtCore
 import QtQuick.Dialogs
 import QtQuick.Layouts
 
 ApplicationWindow {
     id: window
 
-    width: 1180
-    height: 720
+    width: Math.max(minimumWidth, windowSettings.windowWidth)
+    height: Math.max(minimumHeight, windowSettings.windowHeight)
     minimumWidth: 780
     minimumHeight: 520
     visible: true
@@ -15,7 +16,31 @@ ApplicationWindow {
     color: "#101316"
     readonly property bool embeddedVideoActive: player.backendName.indexOf("mpv") >= 0 && player.source.length > 0
     readonly property bool canShowPlaylistPanel: width >= 900 && visibility !== Window.FullScreen
+    property bool windowSettingsReady: false
     property bool playlistPanelExpanded: false
+
+    function applyWindowSettings() {
+        if (windowSettings.windowX >= 0) {
+            x = windowSettings.windowX
+        }
+        if (windowSettings.windowY >= 0) {
+            y = windowSettings.windowY
+        }
+
+        playlistPanelExpanded = windowSettings.playlistPanelExpanded
+        windowSettingsReady = true
+    }
+
+    function saveWindowSettings() {
+        if (!windowSettingsReady || visibility !== Window.Windowed) {
+            return
+        }
+
+        windowSettings.windowX = x
+        windowSettings.windowY = y
+        windowSettings.windowWidth = Math.max(minimumWidth, width)
+        windowSettings.windowHeight = Math.max(minimumHeight, height)
+    }
 
     function playbackRateIndex(rate) {
         const values = [0.5, 0.75, 1, 1.25, 1.5, 2]
@@ -46,6 +71,33 @@ ApplicationWindow {
 
         playlist.addSource(source, true)
         urlField.text = ""
+    }
+
+    onXChanged: saveWindowSettings()
+    onYChanged: saveWindowSettings()
+    onWidthChanged: saveWindowSettings()
+    onHeightChanged: saveWindowSettings()
+    onVisibilityChanged: {
+        if (visibility === Window.Windowed) {
+            Qt.callLater(saveWindowSettings)
+        }
+    }
+    onPlaylistPanelExpandedChanged: {
+        if (windowSettingsReady) {
+            windowSettings.playlistPanelExpanded = playlistPanelExpanded
+        }
+    }
+
+    Component.onCompleted: applyWindowSettings()
+
+    Settings {
+        id: windowSettings
+        category: "window"
+        property int windowX: -1
+        property int windowY: -1
+        property int windowWidth: 1180
+        property int windowHeight: 720
+        property bool playlistPanelExpanded: false
     }
 
     Shortcut {

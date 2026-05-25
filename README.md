@@ -16,6 +16,7 @@ The project currently contains:
 - Single-item removal for playlist and recent lists
 - Recent-file history with persisted source list
 - Persisted playback preferences for volume, mute, and speed
+- Persisted window layout and playlist panel state
 - Resume-position persistence
 - Audio and subtitle track controls
 - Native video surface handoff for the mpv process backend
@@ -140,6 +141,10 @@ Recent files are stored separately from the playlist. Use the `Recent` list in t
 ## Playback Preferences
 
 Duck Player persists volume, mute state, and playback speed with `QSettings`. Restored preferences are applied to the selected backend on startup, including both the direct libmpv backend and the mpv process fallback.
+
+## Window Layout
+
+Duck Player persists the normal window position, window size, and playlist panel expanded state with QML `Settings`, so the app opens back into the last working layout.
 
 ## Tracks And Subtitles
 
