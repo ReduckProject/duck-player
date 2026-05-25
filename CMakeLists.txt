@@ -28,6 +28,8 @@ qt_add_qml_module(duck-player
     QML_FILES
         qml/Main.qml
     SOURCES
+        src/history/HistoryModel.cpp
+        src/history/HistoryModel.h
         src/player/IPlayerBackend.h
         src/player/MpvLibBackend.cpp
         src/player/MpvLibBackend.h

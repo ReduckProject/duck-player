@@ -4,6 +4,7 @@
 #include <QQuickStyle>
 #include <QtQml>
 
+#include "history/HistoryModel.h"
 #include "player/MpvProcessBackend.h"
 #include "player/MpvLibBackend.h"
 #include "player/MockPlayerBackend.h"
@@ -35,10 +36,12 @@ int main(int argc, char *argv[])
     }
     PlayerController player(backend);
     PlaylistModel playlist(&player);
+    HistoryModel history(&player);
 
     QQmlApplicationEngine engine;
     engine.rootContext()->setContextProperty(QStringLiteral("player"), &player);
     engine.rootContext()->setContextProperty(QStringLiteral("playlist"), &playlist);
+    engine.rootContext()->setContextProperty(QStringLiteral("history"), &history);
 
     QObject::connect(
         &engine,

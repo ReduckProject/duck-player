@@ -2,6 +2,7 @@ param(
     [switch]$SkipBuild,
     [switch]$SkipDeploy,
     [string]$MpvPath,
+    [string]$LibMpvPath,
     [int]$StartupSeconds = 3
 )
 
@@ -18,6 +19,9 @@ if (-not $SkipDeploy) {
     }
     if ($MpvPath) {
         $deployArgs += @("-MpvPath", $MpvPath)
+    }
+    if ($LibMpvPath) {
+        $deployArgs += @("-LibMpvPath", $LibMpvPath)
     }
 
     & (Join-Path $PSScriptRoot "deploy.ps1") @deployArgs

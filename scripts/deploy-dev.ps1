@@ -1,5 +1,8 @@
 param(
-    [switch]$SkipBuild
+    [switch]$SkipBuild,
+    [switch]$SkipMpv,
+    [string]$MpvPath,
+    [string]$LibMpvPath
 )
 
 $ErrorActionPreference = "Stop"
@@ -52,6 +55,13 @@ if ($winDeployQtExitCode -ne 0) {
 $NoticeFile = Join-Path $ProjectRoot "THIRD_PARTY_NOTICES.md"
 if (Test-Path $NoticeFile) {
     Copy-Item -LiteralPath $NoticeFile -Destination $BuildDir
+}
+
+if (-not $SkipMpv) {
+    & (Join-Path $PSScriptRoot "package-mpv.ps1") `
+        -DestinationDir "build-mingw\mpv" `
+        -MpvPath $MpvPath `
+        -LibMpvPath $LibMpvPath
 }
 
 Write-Host "Development dependencies deployed beside: $ExePath"

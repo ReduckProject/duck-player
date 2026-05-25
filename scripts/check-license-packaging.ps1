@@ -30,6 +30,7 @@ function Find-LicenseFiles {
         "GPL*",
         "Copyright*",
         "NOTICE*",
+        "THIRD_PARTY*",
         "README*"
     )
 
@@ -61,6 +62,7 @@ foreach ($runtimeDir in $runtimeDirs) {
             Where-Object {
                 $_.Name -eq "mpv.exe" `
                     -or $_.Name -eq "mpv-2.dll" `
+                    -or $_.Name -eq "libmpv-2.dll" `
                     -or $_.Name -like "avcodec*.dll" `
                     -or $_.Name -like "avformat*.dll" `
                     -or $_.Name -like "avutil*.dll"

@@ -15,6 +15,9 @@ Desktop.ini
 # Dependency and build output
 node_modules/
 .gradle/
+mpv/
+mpv-*/
+mpv-*.7z
 build/
 build-*/
 CMakeFiles/

@@ -9,15 +9,16 @@ The project currently contains:
 - Qt/QML application scaffold
 - Player controller exposed to QML
 - Playback backend interface
-- Direct libmpv backend loaded from `mpv-2.dll` at runtime
+- Direct libmpv backend loaded from `mpv-2.dll` or `libmpv-2.dll` at runtime
 - mpv process backend with JSON IPC control
 - Playlist model with persisted queue state
+- Recent-file history with persisted source list
 - Resume-position persistence
 - Audio and subtitle track controls
 - Native video surface handoff for the mpv process backend
 - Mock backend for early UI and control development
 
-If `mpv-2.dll` is available, Duck Player uses direct libmpv playback. If not, it falls back to the mpv process backend when `mpv.exe` is available, then to the mock backend so the UI remains usable.
+If `mpv-2.dll` or `libmpv-2.dll` is available, Duck Player uses direct libmpv playback. If not, it falls back to the mpv process backend when `mpv.exe` is available, then to the mock backend so the UI remains usable.
 
 ## Requirements
 
@@ -80,7 +81,7 @@ Install mpv to enable real media playback:
 winget install --id shinchiro.mpv --source winget
 ```
 
-Duck Player first looks for `mpv-2.dll` beside `duck-player.exe`, in `mpv\mpv-2.dll`, beside `DUCK_PLAYER_MPV`, or at `DUCK_PLAYER_LIBMPV`:
+Duck Player first looks for `mpv-2.dll` or `libmpv-2.dll` beside `duck-player.exe`, in the bundled `mpv` folder, beside `DUCK_PLAYER_MPV`, or at `DUCK_PLAYER_LIBMPV`:
 
 ```powershell
 $env:DUCK_PLAYER_LIBMPV = "C:\Path\To\mpv-2.dll"
@@ -92,11 +93,13 @@ If `mpv-2.dll` is not available, Duck Player falls back to the process backend. 
 $env:DUCK_PLAYER_MPV = "C:\Path\To\mpv.exe"
 ```
 
-For portable builds, `deploy.ps1` copies a detected mpv runtime into `dist\duck-player\mpv`. You can pass an explicit mpv path:
+For portable builds, `deploy.ps1` copies detected mpv/libmpv runtimes into `dist\duck-player\mpv`. You can pass explicit runtime paths:
 
 ```powershell
-.\scripts\deploy.ps1 -MpvPath "C:\Path\To\mpv.exe"
+.\scripts\deploy.ps1 -MpvPath "C:\Path\To\mpv.exe" -LibMpvPath "C:\Path\To\libmpv-2.dll"
 ```
+
+You can also unpack Windows mpv/libmpv portable packages into the project root, for example `mpv-v0.41.0-x86_64-pc-windows-msvc` and `mpv-dev-x86_64-20260517-git-059bc70`. Local `mpv` folders are ignored by Git, and the deploy scripts will copy the runtime into the build output.
 
 To see which playback backend the current runtime will select:
 
@@ -119,6 +122,8 @@ Current playlist controls:
 - Use `Shuffle` to randomize manual next/previous navigation
 - Finished playback advances according to repeat and shuffle settings
 - Use `Clear` to stop playback and empty the queue
+
+Recent files are stored separately from the playlist. Use the `Recent` list in the side panel to reopen previously played media, or `Clear Recent` to reset the history.
 
 ## Tracks And Subtitles
 
@@ -180,5 +185,5 @@ To check third-party notice packaging:
 
 ## Next Implementation Steps
 
-1. Validate direct libmpv playback with an installed or bundled mpv runtime.
+1. Validate actual sample-file playback through the bundled libmpv runtime.
 2. Select the Duck Player project license before publishing binary releases.

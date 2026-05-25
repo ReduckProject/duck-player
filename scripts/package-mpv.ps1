@@ -1,6 +1,7 @@
 param(
     [string]$DestinationDir = "dist\duck-player\mpv",
     [string]$MpvPath,
+    [string]$LibMpvPath,
     [switch]$Required
 )
 
@@ -61,6 +62,16 @@ function Resolve-MpvPath {
 
     $candidates += @(
         (Join-Path $ProjectRoot "build-mingw\mpv\mpv.exe"),
+        (Join-Path $ProjectRoot "mpv\mpv.exe")
+    )
+
+    $projectMpvDirs = Get-ChildItem -LiteralPath $ProjectRoot -Directory -Filter "mpv-*" -ErrorAction SilentlyContinue |
+        Sort-Object Name -Descending
+    foreach ($projectMpvDir in $projectMpvDirs) {
+        $candidates += Join-Path $projectMpvDir.FullName "mpv.exe"
+    }
+
+    $candidates += @(
         "$env:LOCALAPPDATA\Microsoft\WinGet\Links\mpv.exe",
         "$env:LOCALAPPDATA\Programs\mpv\mpv.exe",
         "$env:ProgramFiles\mpv\mpv.exe",
@@ -77,10 +88,73 @@ function Resolve-MpvPath {
     return $null
 }
 
-$ResolvedMpvPath = Resolve-MpvPath -ExplicitPath $MpvPath
+function Get-LibMpvSiblingCandidates {
+    param([string]$Path)
 
-if (-not $ResolvedMpvPath) {
-    $message = "mpv.exe not found. Install mpv, set DUCK_PLAYER_MPV, pass -MpvPath, or put mpv.exe in build-mingw\mpv."
+    if (-not $Path) {
+        return @()
+    }
+
+    $directory = Split-Path -Parent $Path
+    if (-not $directory) {
+        return @()
+    }
+
+    return @(
+        (Join-Path $directory "mpv-2.dll"),
+        (Join-Path $directory "libmpv-2.dll")
+    )
+}
+
+function Resolve-LibMpvPath {
+    param(
+        [string]$ExplicitPath,
+        [string]$ResolvedMpvPath
+    )
+
+    $candidates = @()
+
+    if ($ExplicitPath) {
+        $candidates += $ExplicitPath
+    }
+
+    if ($env:DUCK_PLAYER_LIBMPV) {
+        $candidates += $env:DUCK_PLAYER_LIBMPV
+    }
+
+    $candidates += @(
+        (Join-Path $ProjectRoot "build-mingw\mpv\mpv-2.dll"),
+        (Join-Path $ProjectRoot "build-mingw\mpv\libmpv-2.dll"),
+        (Join-Path $ProjectRoot "mpv\mpv-2.dll"),
+        (Join-Path $ProjectRoot "mpv\libmpv-2.dll")
+    )
+
+    $projectMpvDirs = Get-ChildItem -LiteralPath $ProjectRoot -Directory -Filter "mpv-*" -ErrorAction SilentlyContinue |
+        Sort-Object Name -Descending
+    foreach ($projectMpvDir in $projectMpvDirs) {
+        $candidates += Join-Path $projectMpvDir.FullName "mpv-2.dll"
+        $candidates += Join-Path $projectMpvDir.FullName "libmpv-2.dll"
+    }
+
+    $candidates += Get-LibMpvSiblingCandidates -Path $MpvPath
+    $candidates += Get-LibMpvSiblingCandidates -Path $env:DUCK_PLAYER_MPV
+    $candidates += Get-LibMpvSiblingCandidates -Path $ResolvedMpvPath
+
+    foreach ($candidate in $candidates) {
+        $resolved = Resolve-ExistingFile -Path $candidate
+        if ($resolved) {
+            return $resolved
+        }
+    }
+
+    return $null
+}
+
+$ResolvedMpvPath = Resolve-MpvPath -ExplicitPath $MpvPath
+$ResolvedLibMpvPath = Resolve-LibMpvPath -ExplicitPath $LibMpvPath -ResolvedMpvPath $ResolvedMpvPath
+
+if (-not $ResolvedMpvPath -and -not $ResolvedLibMpvPath) {
+    $message = "No mpv runtime found. Install mpv, set DUCK_PLAYER_MPV/DUCK_PLAYER_LIBMPV, pass -MpvPath/-LibMpvPath, put runtime files in build-mingw\mpv, or unpack mpv-* at the project root."
     if ($Required) {
         throw $message
     }
@@ -89,31 +163,47 @@ if (-not $ResolvedMpvPath) {
     return
 }
 
-$SourceDir = Split-Path -Parent $ResolvedMpvPath
-$SourceDirFull = [System.IO.Path]::GetFullPath($SourceDir)
-
-if ($SourceDirFull.Equals($DestinationFull, [System.StringComparison]::OrdinalIgnoreCase)) {
-    Write-Host "mpv runtime already in destination: $DestinationFull"
-    return
+$SourceDirFull = if ($ResolvedMpvPath) {
+    [System.IO.Path]::GetFullPath((Split-Path -Parent $ResolvedMpvPath))
+} else {
+    $null
 }
 
-if (Test-Path $DestinationFull) {
+if ($SourceDirFull -and $SourceDirFull.Equals($DestinationFull, [System.StringComparison]::OrdinalIgnoreCase)) {
+    Write-Host "mpv executable runtime already in destination: $DestinationFull"
+    $SourceDirFull = $null
+} elseif (Test-Path $DestinationFull) {
     Remove-Item -LiteralPath $DestinationFull -Recurse -Force
 }
 
-New-Item -ItemType Directory -Path $DestinationFull | Out-Null
+New-Item -ItemType Directory -Force -Path $DestinationFull | Out-Null
 
-Get-ChildItem -LiteralPath $SourceDirFull -File | ForEach-Object {
-    Copy-Item -LiteralPath $_.FullName -Destination $DestinationFull
+if ($SourceDirFull) {
+    Get-ChildItem -LiteralPath $SourceDirFull -File | ForEach-Object {
+        if ($_.Extension -ine ".pdb") {
+            Copy-Item -LiteralPath $_.FullName -Destination $DestinationFull
+        }
+    }
+}
+
+if ($ResolvedLibMpvPath) {
+    Copy-Item -LiteralPath $ResolvedLibMpvPath -Destination $DestinationFull
 }
 
 $optionalDirs = @("portable_config", "scripts", "fonts", "shaders")
 foreach ($dir in $optionalDirs) {
-    $sourceSubdir = Join-Path $SourceDirFull $dir
-    if (Test-Path $sourceSubdir) {
-        Copy-Item -LiteralPath $sourceSubdir -Destination (Join-Path $DestinationFull $dir) -Recurse
+    if ($SourceDirFull) {
+        $sourceSubdir = Join-Path $SourceDirFull $dir
+        if (Test-Path $sourceSubdir) {
+            Copy-Item -LiteralPath $sourceSubdir -Destination (Join-Path $DestinationFull $dir) -Recurse
+        }
     }
 }
 
-Write-Host "Packaged mpv runtime from: $ResolvedMpvPath"
+if ($ResolvedMpvPath) {
+    Write-Host "Packaged mpv executable runtime from: $ResolvedMpvPath"
+}
+if ($ResolvedLibMpvPath) {
+    Write-Host "Packaged libmpv runtime from: $ResolvedLibMpvPath"
+}
 Write-Host "mpv runtime destination: $DestinationFull"

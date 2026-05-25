@@ -509,6 +509,79 @@ ApplicationWindow {
                         }
                     }
                 }
+
+                RowLayout {
+                    Layout.fillWidth: true
+                    visible: history.count > 0
+                    spacing: 8
+
+                    Label {
+                        text: "Recent"
+                        color: "#f4f7fb"
+                        font.pixelSize: 16
+                        font.weight: Font.DemiBold
+                        Layout.fillWidth: true
+                    }
+
+                    Label {
+                        text: history.count
+                        color: "#8f9aa7"
+                        horizontalAlignment: Text.AlignRight
+                    }
+                }
+
+                RowLayout {
+                    Layout.fillWidth: true
+                    visible: history.count > 0
+                    spacing: 8
+
+                    Button {
+                        text: "Clear Recent"
+                        Layout.fillWidth: true
+                        onClicked: history.clear()
+                    }
+                }
+
+                ListView {
+                    id: historyView
+                    visible: history.count > 0
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: Math.min(180, Math.max(72, contentHeight))
+                    clip: true
+                    spacing: 4
+                    model: history
+
+                    delegate: ItemDelegate {
+                        id: historyItem
+                        required property int index
+                        required property string title
+                        required property string source
+
+                        width: historyView.width
+                        height: 46
+                        onClicked: history.openIndex(index)
+
+                        contentItem: Column {
+                            spacing: 3
+
+                            Label {
+                                width: historyItem.width - 24
+                                text: historyItem.title
+                                color: "#d7dee8"
+                                elide: Text.ElideRight
+                                font.pixelSize: 13
+                            }
+
+                            Label {
+                                width: historyItem.width - 24
+                                text: historyItem.source
+                                color: "#7c8794"
+                                elide: Text.ElideMiddle
+                                font.pixelSize: 10
+                            }
+                        }
+                    }
+                }
             }
         }
     }

@@ -27,7 +27,7 @@ Sources:
 
 ## mpv / libmpv Runtime
 
-Duck Player can use `mpv-2.dll` through the dynamic libmpv backend, or `mpv.exe` through the fallback process backend. The project does not commit mpv binaries; packaging scripts copy a locally installed or explicitly provided runtime.
+Duck Player can use `mpv-2.dll`/`libmpv-2.dll` through the dynamic libmpv backend, or `mpv.exe` through the fallback process backend. The project does not commit mpv binaries; packaging scripts copy a locally installed or explicitly provided runtime.
 
 mpv is GPLv2-or-later by default. It can be built as LGPLv2.1-or-later only when GPL-only files are excluded, and linked libraries can still affect the final license. In particular, an FFmpeg build used by mpv can make the distributed runtime GPL depending on its configure options and linked libraries.
 

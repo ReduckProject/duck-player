@@ -217,6 +217,9 @@ MpvLibBackend::MpvLibBackend(QObject *parent)
     if (!m_api.isLoaded()) {
         m_api.load(QStringLiteral("mpv-2"));
     }
+    if (!m_api.isLoaded()) {
+        m_api.load(QStringLiteral("libmpv-2"));
+    }
 
     m_eventTimer.setInterval(30);
     connect(&m_eventTimer, &QTimer::timeout, this, &MpvLibBackend::drainEvents);
@@ -383,15 +386,20 @@ QString MpvLibBackend::findLibMpvLibrary()
     QStringList candidates {
         fromLibEnv,
         QDir(appDir).absoluteFilePath(QStringLiteral("mpv-2.dll")),
+        QDir(appDir).absoluteFilePath(QStringLiteral("libmpv-2.dll")),
         QDir(appDir).absoluteFilePath(QStringLiteral("mpv/mpv-2.dll")),
-        QDir(appDir).absoluteFilePath(QStringLiteral("../mpv/mpv-2.dll"))
+        QDir(appDir).absoluteFilePath(QStringLiteral("mpv/libmpv-2.dll")),
+        QDir(appDir).absoluteFilePath(QStringLiteral("../mpv/mpv-2.dll")),
+        QDir(appDir).absoluteFilePath(QStringLiteral("../mpv/libmpv-2.dll"))
     };
 
     if (!fromMpvEnv.isEmpty()) {
         candidates << QDir(QFileInfo(fromMpvEnv).absolutePath()).absoluteFilePath(QStringLiteral("mpv-2.dll"));
+        candidates << QDir(QFileInfo(fromMpvEnv).absolutePath()).absoluteFilePath(QStringLiteral("libmpv-2.dll"));
     }
     if (!mpvExecutable.isEmpty()) {
         candidates << QDir(QFileInfo(mpvExecutable).absolutePath()).absoluteFilePath(QStringLiteral("mpv-2.dll"));
+        candidates << QDir(QFileInfo(mpvExecutable).absolutePath()).absoluteFilePath(QStringLiteral("libmpv-2.dll"));
     }
 
     for (const QString &candidate : candidates) {
@@ -434,7 +442,7 @@ bool MpvLibBackend::ensureHandle()
     }
 
     if (!isAvailable()) {
-        emit errorOccurred(QStringLiteral("mpv-2.dll was not found. Install mpv, set DUCK_PLAYER_LIBMPV, or bundle mpv runtime."));
+        emit errorOccurred(QStringLiteral("mpv-2.dll/libmpv-2.dll was not found. Install mpv, set DUCK_PLAYER_LIBMPV, or bundle mpv runtime."));
         setStatus(PlaybackStatus::Error);
         return false;
     }

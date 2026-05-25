@@ -109,7 +109,8 @@ VideoSurfaceItem
   Provides a native child window id for the transitional mpv process backend and keeps the surface aligned with the QML stage.
 
 Portable mpv runtime
-  Copies a detected mpv runtime beside portable builds so libmpv and process playback do not rely on PATH.
+  Copies detected mpv.exe and libmpv DLL runtimes beside portable builds so playback does not rely on PATH.
+  Root-level `mpv-*` portable packages are treated as local runtime inputs and ignored by Git.
 
 Portable smoke check
   Starts the deployed app from dist\duck-player and verifies it stays alive long enough to close cleanly.
@@ -140,6 +141,9 @@ SettingsService
 
 HistoryService
   Tracks recent files and resume positions.
+
+Recent files
+  Persists the latest opened media sources and exposes them in the side panel for quick replay.
 
 Resume persistence
   Stores per-source playback positions and restores them when media is reopened.

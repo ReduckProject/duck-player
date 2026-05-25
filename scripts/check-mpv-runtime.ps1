@@ -51,6 +51,57 @@ function Resolve-FirstExistingFile {
     return $null
 }
 
+function Get-ProjectMpvCandidates {
+    $candidates = @(
+        (Join-Path $ProjectRoot "build-mingw\mpv\mpv.exe"),
+        (Join-Path $ProjectRoot "mpv\mpv.exe")
+    )
+
+    $projectMpvDirs = Get-ChildItem -LiteralPath $ProjectRoot -Directory -Filter "mpv-*" -ErrorAction SilentlyContinue |
+        Sort-Object Name -Descending
+    foreach ($projectMpvDir in $projectMpvDirs) {
+        $candidates += Join-Path $projectMpvDir.FullName "mpv.exe"
+    }
+
+    return $candidates
+}
+
+function Get-LibMpvSiblingCandidates {
+    param([string]$Path)
+
+    if (-not $Path) {
+        return @()
+    }
+
+    $directory = Split-Path -Parent $Path
+    if (-not $directory) {
+        return @()
+    }
+
+    return @(
+        (Join-Path $directory "mpv-2.dll"),
+        (Join-Path $directory "libmpv-2.dll")
+    )
+}
+
+function Get-ProjectLibMpvCandidates {
+    $candidates = @(
+        (Join-Path $ProjectRoot "build-mingw\mpv\mpv-2.dll"),
+        (Join-Path $ProjectRoot "build-mingw\mpv\libmpv-2.dll"),
+        (Join-Path $ProjectRoot "mpv\mpv-2.dll"),
+        (Join-Path $ProjectRoot "mpv\libmpv-2.dll")
+    )
+
+    $projectMpvDirs = Get-ChildItem -LiteralPath $ProjectRoot -Directory -Filter "mpv-*" -ErrorAction SilentlyContinue |
+        Sort-Object Name -Descending
+    foreach ($projectMpvDir in $projectMpvDirs) {
+        $candidates += Join-Path $projectMpvDir.FullName "mpv-2.dll"
+        $candidates += Join-Path $projectMpvDir.FullName "libmpv-2.dll"
+    }
+
+    return $candidates
+}
+
 function Resolve-MpvExecutable {
     $command = Get-Command mpv.exe -ErrorAction SilentlyContinue | Select-Object -First 1
     $commandPath = if ($command) { $command.Source } else { $null }
@@ -61,6 +112,7 @@ function Resolve-MpvExecutable {
         (Join-Path $AppDirFull "mpv.exe"),
         (Join-Path $AppDirFull "mpv\mpv.exe"),
         (Join-Path $AppDirFull "..\mpv\mpv.exe"),
+        (Get-ProjectMpvCandidates),
         $commandPath
     )
 }
@@ -69,19 +121,20 @@ function Resolve-LibMpv {
     param([string]$ResolvedMpvPath)
 
     $mpvDir = if ($ResolvedMpvPath) { Split-Path -Parent $ResolvedMpvPath } else { $null }
-    $explicitMpvSibling = if ($MpvPath) { Join-Path (Split-Path -Parent $MpvPath) "mpv-2.dll" } else { $null }
-    $envMpvSibling = if ($env:DUCK_PLAYER_MPV) { Join-Path (Split-Path -Parent $env:DUCK_PLAYER_MPV) "mpv-2.dll" } else { $null }
-    $resolvedMpvSibling = if ($mpvDir) { Join-Path $mpvDir "mpv-2.dll" } else { $null }
 
     return Resolve-FirstExistingFile -Candidates @(
         $LibMpvPath,
         $env:DUCK_PLAYER_LIBMPV,
         (Join-Path $AppDirFull "mpv-2.dll"),
+        (Join-Path $AppDirFull "libmpv-2.dll"),
         (Join-Path $AppDirFull "mpv\mpv-2.dll"),
+        (Join-Path $AppDirFull "mpv\libmpv-2.dll"),
         (Join-Path $AppDirFull "..\mpv\mpv-2.dll"),
-        $explicitMpvSibling,
-        $envMpvSibling,
-        $resolvedMpvSibling
+        (Join-Path $AppDirFull "..\mpv\libmpv-2.dll"),
+        (Get-ProjectLibMpvCandidates),
+        (Get-LibMpvSiblingCandidates -Path $MpvPath),
+        (Get-LibMpvSiblingCandidates -Path $env:DUCK_PLAYER_MPV),
+        (Get-LibMpvSiblingCandidates -Path $ResolvedMpvPath)
     )
 }
 

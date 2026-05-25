@@ -1,7 +1,8 @@
 param(
     [switch]$SkipBuild,
     [switch]$SkipMpv,
-    [string]$MpvPath
+    [string]$MpvPath,
+    [string]$LibMpvPath
 )
 
 $ErrorActionPreference = "Stop"
@@ -68,7 +69,8 @@ if ($winDeployQtExitCode -ne 0) {
 if (-not $SkipMpv) {
     & (Join-Path $PSScriptRoot "package-mpv.ps1") `
         -DestinationDir "dist\duck-player\mpv" `
-        -MpvPath $MpvPath
+        -MpvPath $MpvPath `
+        -LibMpvPath $LibMpvPath
 }
 
 Write-Host "Deployed: $DeployExe"
