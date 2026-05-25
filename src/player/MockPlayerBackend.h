@@ -22,6 +22,7 @@ public:
     void setVolume(double volume) override;
     void setMuted(bool muted) override;
     void setPlaybackRate(double rate) override;
+    void setVideoWindowId(const QString &windowId) override;
     void loadSubtitle(const QUrl &source) override;
     void selectAudioTrack(const QString &trackId) override;
     void selectSubtitleTrack(const QString &trackId) override;

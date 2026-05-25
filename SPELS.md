@@ -105,6 +105,9 @@ MpvProcessBackend
 Track controls
   Expose audio tracks, subtitle tracks, and external subtitle loading from the backend to QML.
 
+VideoSurfaceItem
+  Provides a native child window id for the transitional mpv process backend.
+
 PlaylistService
   Manages queue order, repeat mode, shuffle, and current item.
 

@@ -37,6 +37,8 @@ qt_add_qml_module(duck-player
         src/player/PlayerController.h
         src/playlist/PlaylistModel.cpp
         src/playlist/PlaylistModel.h
+        src/ui/VideoSurfaceItem.cpp
+        src/ui/VideoSurfaceItem.h
 )
 
 target_link_libraries(duck-player

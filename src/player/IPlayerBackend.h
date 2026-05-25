@@ -37,6 +37,7 @@ public:
     virtual void setVolume(double volume) = 0;
     virtual void setMuted(bool muted) = 0;
     virtual void setPlaybackRate(double rate) = 0;
+    virtual void setVideoWindowId(const QString &windowId) = 0;
     virtual void loadSubtitle(const QUrl &source) = 0;
     virtual void selectAudioTrack(const QString &trackId) = 0;
     virtual void selectSubtitleTrack(const QString &trackId) = 0;

@@ -212,6 +212,11 @@ void PlayerController::setPlaybackRate(double rate)
     m_backend->setPlaybackRate(rate);
 }
 
+void PlayerController::setVideoWindowId(const QString &windowId)
+{
+    m_backend->setVideoWindowId(windowId);
+}
+
 void PlayerController::loadSubtitle(const QString &source)
 {
     if (source.trimmed().isEmpty()) {

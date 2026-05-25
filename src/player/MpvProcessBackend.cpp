@@ -222,6 +222,11 @@ void MpvProcessBackend::setPlaybackRate(double rate)
     sendCommand(QJsonArray { QStringLiteral("set_property"), QStringLiteral("speed"), m_playbackRate });
 }
 
+void MpvProcessBackend::setVideoWindowId(const QString &windowId)
+{
+    m_videoWindowId = windowId.trimmed();
+}
+
 void MpvProcessBackend::loadSubtitle(const QUrl &source)
 {
     if (source.isEmpty()) {
@@ -313,6 +318,11 @@ void MpvProcessBackend::startProcess(const QUrl &source)
         QStringLiteral("--input-terminal=no"),
         QStringLiteral("--input-ipc-server=%1").arg(m_ipcPath)
     };
+
+    if (!m_videoWindowId.isEmpty()) {
+        arguments << QStringLiteral("--wid=%1").arg(m_videoWindowId);
+        arguments << QStringLiteral("--keepaspect=yes");
+    }
 
     arguments << sourceToMpvArgument(source);
 

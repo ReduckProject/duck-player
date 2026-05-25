@@ -103,6 +103,11 @@ void MockPlayerBackend::setPlaybackRate(double rate)
     emit playbackRateChanged(m_playbackRate);
 }
 
+void MockPlayerBackend::setVideoWindowId(const QString &windowId)
+{
+    Q_UNUSED(windowId)
+}
+
 void MockPlayerBackend::loadSubtitle(const QUrl &source)
 {
     Q_UNUSED(source)

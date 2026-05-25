@@ -13,6 +13,7 @@ ApplicationWindow {
     visible: true
     title: "Duck Player"
     color: "#101316"
+    readonly property bool embeddedVideoActive: player.backendName.indexOf("mpv") >= 0 && player.source.length > 0
 
     function trackIndex(tracks, trackId) {
         for (let i = 0; i < tracks.length; i++) {
@@ -99,9 +100,19 @@ ApplicationWindow {
             }
             color: "#080a0c"
 
+            VideoSurfaceItem {
+                id: videoSurface
+                anchors.fill: parent
+                visible: window.embeddedVideoActive
+                onWindowIdChanged: player.setVideoWindowId(windowId)
+
+                Component.onCompleted: player.setVideoWindowId(windowId)
+            }
+
             Column {
                 anchors.centerIn: parent
                 spacing: 16
+                visible: !videoSurface.visible
 
                 Label {
                     anchors.horizontalCenter: parent.horizontalCenter

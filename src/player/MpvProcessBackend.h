@@ -28,6 +28,7 @@ public:
     void setVolume(double volume) override;
     void setMuted(bool muted) override;
     void setPlaybackRate(double rate) override;
+    void setVideoWindowId(const QString &windowId) override;
     void loadSubtitle(const QUrl &source) override;
     void selectAudioTrack(const QString &trackId) override;
     void selectSubtitleTrack(const QString &trackId) override;
@@ -59,6 +60,7 @@ private:
     QString m_mpvPath;
     QString m_ipcName;
     QString m_ipcPath;
+    QString m_videoWindowId;
     QUrl m_source;
     PlaybackStatus m_status = PlaybackStatus::Stopped;
     int m_connectAttempts = 0;

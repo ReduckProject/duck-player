@@ -13,6 +13,7 @@ The project currently contains:
 - Playlist model with persisted queue state
 - Resume-position persistence
 - Audio and subtitle track controls
+- Native video surface handoff for the mpv process backend
 - Mock backend for early UI and control development
 
 If `mpv.exe` is available, Duck Player uses mpv for real playback. If `mpv.exe` is not found, it falls back to the mock backend so the UI remains usable.
@@ -108,6 +109,10 @@ Current track controls:
 - Select subtitle track
 - Load an external subtitle file
 
+## Embedded Video Surface
+
+The QML stage creates a native child window and passes its window id to the mpv process backend. When mpv launches, it receives the id through `--wid` so video renders inside the Duck Player window instead of a separate mpv window.
+
 ## Make The Build Output Double-Clickable
 
 The build output depends on Qt DLLs. If you open `build-mingw\duck-player.exe` directly, Windows may report missing Qt dependencies until the Qt runtime is deployed beside it.
@@ -140,7 +145,7 @@ Then open:
 
 ## Next Implementation Steps
 
-1. Embed the mpv video surface into the Qt window.
-2. Package an optional mpv runtime for portable builds.
-3. Add automatic next-item handling when playback ends.
+1. Package an optional mpv runtime for portable builds.
+2. Add automatic next-item handling when playback ends.
+3. Improve the embedded video surface sizing and focus behavior.
 4. Replace the process backend with direct `libmpv` integration when dependency packaging is settled.

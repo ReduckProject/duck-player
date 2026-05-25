@@ -54,6 +54,7 @@ public:
     Q_INVOKABLE void setMuted(bool muted);
     Q_INVOKABLE void toggleMuted();
     Q_INVOKABLE void setPlaybackRate(double rate);
+    Q_INVOKABLE void setVideoWindowId(const QString &windowId);
     Q_INVOKABLE void loadSubtitle(const QString &source);
     Q_INVOKABLE void selectAudioTrack(const QString &trackId);
     Q_INVOKABLE void selectSubtitleTrack(const QString &trackId);

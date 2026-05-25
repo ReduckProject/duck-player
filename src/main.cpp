@@ -2,11 +2,13 @@
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
 #include <QQuickStyle>
+#include <QtQml>
 
 #include "player/MpvProcessBackend.h"
 #include "player/MockPlayerBackend.h"
 #include "player/PlayerController.h"
 #include "playlist/PlaylistModel.h"
+#include "ui/VideoSurfaceItem.h"
 
 int main(int argc, char *argv[])
 {
@@ -17,6 +19,7 @@ int main(int argc, char *argv[])
     QCoreApplication::setApplicationVersion(QStringLiteral("0.1.0"));
 
     QQuickStyle::setStyle(QStringLiteral("Fusion"));
+    qmlRegisterType<VideoSurfaceItem>("DuckPlayer", 1, 0, "VideoSurfaceItem");
 
     MpvProcessBackend mpvBackend;
     MockPlayerBackend mockBackend;
