@@ -28,7 +28,7 @@ protected:
 
 private:
     void attachQuickWindow(QQuickWindow *quickWindow);
-    void ensureSurfaceWindow();
+    void ensureSurfaceWindow(QQuickWindow *quickWindow);
     void syncSurfaceWindow();
     void destroySurfaceWindow();
 

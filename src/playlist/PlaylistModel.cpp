@@ -59,6 +59,15 @@ int PlaylistModel::currentIndex() const
     return m_currentIndex;
 }
 
+QString PlaylistModel::currentTitle() const
+{
+    if (m_currentIndex < 0 || m_currentIndex >= m_items.size()) {
+        return {};
+    }
+
+    return m_items.at(m_currentIndex).title;
+}
+
 int PlaylistModel::count() const
 {
     return m_items.size();
@@ -68,27 +77,38 @@ bool PlaylistModel::hasPrevious() const
 {
     return !m_items.isEmpty()
         && (m_currentIndex > 0
-            || m_repeatMode == QStringLiteral("all")
-            || (m_shuffleEnabled && m_items.size() > 1));
+            || m_playbackMode == QStringLiteral("sequentialLoop")
+            || (m_playbackMode == QStringLiteral("shuffle") && m_items.size() > 1));
 }
 
 bool PlaylistModel::hasNext() const
 {
     return !m_items.isEmpty()
-        && (m_repeatMode == QStringLiteral("one")
-            || m_currentIndex < m_items.size() - 1
-            || m_repeatMode == QStringLiteral("all")
-            || (m_shuffleEnabled && m_items.size() > 1));
+        && (m_currentIndex < m_items.size() - 1
+            || m_playbackMode == QStringLiteral("sequentialLoop")
+            || (m_playbackMode == QStringLiteral("shuffle") && m_items.size() > 1));
+}
+
+QString PlaylistModel::playbackMode() const
+{
+    return m_playbackMode;
 }
 
 QString PlaylistModel::repeatMode() const
 {
-    return m_repeatMode;
+    if (m_playbackMode == QStringLiteral("singleLoop")) {
+        return QStringLiteral("one");
+    }
+    if (m_playbackMode == QStringLiteral("sequentialLoop")) {
+        return QStringLiteral("all");
+    }
+
+    return QStringLiteral("none");
 }
 
 bool PlaylistModel::shuffleEnabled() const
 {
-    return m_shuffleEnabled;
+    return m_playbackMode == QStringLiteral("shuffle");
 }
 
 void PlaylistModel::addSource(const QString &source, bool playNow)
@@ -180,11 +200,11 @@ void PlaylistModel::previous()
         return;
     }
 
-    if (m_shuffleEnabled && m_items.size() > 1) {
+    if (m_playbackMode == QStringLiteral("shuffle") && m_items.size() > 1) {
         playIndex(randomNextIndex());
     } else if (m_currentIndex > 0) {
         playIndex(m_currentIndex - 1);
-    } else if (m_repeatMode == QStringLiteral("all")) {
+    } else if (m_playbackMode == QStringLiteral("sequentialLoop")) {
         playIndex(m_items.size() - 1);
     }
 }
@@ -195,13 +215,11 @@ void PlaylistModel::next()
         return;
     }
 
-    if (m_repeatMode == QStringLiteral("one") && m_currentIndex >= 0) {
-        playIndex(m_currentIndex);
-    } else if (m_shuffleEnabled && m_items.size() > 1) {
+    if (m_playbackMode == QStringLiteral("shuffle") && m_items.size() > 1) {
         playIndex(randomNextIndex());
     } else if (m_currentIndex < m_items.size() - 1) {
         playIndex(m_currentIndex + 1);
-    } else if (m_repeatMode == QStringLiteral("all")) {
+    } else if (m_playbackMode == QStringLiteral("sequentialLoop")) {
         playIndex(0);
     }
 }
@@ -298,47 +316,55 @@ void PlaylistModel::clear()
     saveSettings();
 }
 
-void PlaylistModel::setRepeatMode(const QString &mode)
+void PlaylistModel::setPlaybackMode(const QString &mode)
 {
-    const QString normalized = mode == QStringLiteral("one") || mode == QStringLiteral("all")
-        ? mode
-        : QStringLiteral("none");
-    if (m_repeatMode == normalized) {
+    const QString normalized = normalizePlaybackMode(mode);
+    if (m_playbackMode == normalized) {
         return;
     }
 
-    m_repeatMode = normalized;
+    m_playbackMode = normalized;
     emit playbackModeChanged();
     emit navigationChanged();
     saveSettings();
 }
 
+void PlaylistModel::setRepeatMode(const QString &mode)
+{
+    if (mode == QStringLiteral("one")) {
+        setPlaybackMode(QStringLiteral("singleLoop"));
+    } else if (mode == QStringLiteral("all")) {
+        setPlaybackMode(QStringLiteral("sequentialLoop"));
+    } else if (m_playbackMode == QStringLiteral("singleLoop")
+               || m_playbackMode == QStringLiteral("sequentialLoop")
+               || m_playbackMode == QStringLiteral("shuffle")) {
+        setPlaybackMode(QStringLiteral("sequential"));
+    }
+}
+
 void PlaylistModel::cycleRepeatMode()
 {
-    if (m_repeatMode == QStringLiteral("none")) {
-        setRepeatMode(QStringLiteral("all"));
-    } else if (m_repeatMode == QStringLiteral("all")) {
-        setRepeatMode(QStringLiteral("one"));
+    if (m_playbackMode == QStringLiteral("sequential")) {
+        setPlaybackMode(QStringLiteral("sequentialLoop"));
+    } else if (m_playbackMode == QStringLiteral("sequentialLoop")) {
+        setPlaybackMode(QStringLiteral("singleLoop"));
     } else {
-        setRepeatMode(QStringLiteral("none"));
+        setPlaybackMode(QStringLiteral("sequential"));
     }
 }
 
 void PlaylistModel::setShuffleEnabled(bool enabled)
 {
-    if (m_shuffleEnabled == enabled) {
-        return;
+    if (enabled) {
+        setPlaybackMode(QStringLiteral("shuffle"));
+    } else if (m_playbackMode == QStringLiteral("shuffle")) {
+        setPlaybackMode(QStringLiteral("sequential"));
     }
-
-    m_shuffleEnabled = enabled;
-    emit playbackModeChanged();
-    emit navigationChanged();
-    saveSettings();
 }
 
 void PlaylistModel::toggleShuffle()
 {
-    setShuffleEnabled(!m_shuffleEnabled);
+    setShuffleEnabled(m_playbackMode != QStringLiteral("shuffle"));
 }
 
 QString PlaylistModel::normalizeSource(const QString &source)
@@ -354,6 +380,19 @@ QString PlaylistModel::normalizeSource(const QString &source)
     }
 
     return url.toString();
+}
+
+QString PlaylistModel::normalizePlaybackMode(const QString &mode)
+{
+    if (mode == QStringLiteral("single")
+        || mode == QStringLiteral("singleLoop")
+        || mode == QStringLiteral("sequential")
+        || mode == QStringLiteral("sequentialLoop")
+        || mode == QStringLiteral("shuffle")) {
+        return mode;
+    }
+
+    return QStringLiteral("sequential");
 }
 
 QString PlaylistModel::titleForSource(const QString &source)
@@ -380,11 +419,18 @@ void PlaylistModel::loadSettings()
 
     const QStringList sources = settings.value(QStringLiteral("sources")).toStringList();
     const int savedCurrentIndex = settings.value(QStringLiteral("currentIndex"), -1).toInt();
-    m_repeatMode = settings.value(QStringLiteral("repeatMode"), QStringLiteral("none")).toString();
-    if (m_repeatMode != QStringLiteral("one") && m_repeatMode != QStringLiteral("all")) {
-        m_repeatMode = QStringLiteral("none");
+    m_playbackMode = normalizePlaybackMode(settings.value(QStringLiteral("playbackMode")).toString());
+    if (!settings.contains(QStringLiteral("playbackMode"))) {
+        const QString repeatMode = settings.value(QStringLiteral("repeatMode"), QStringLiteral("none")).toString();
+        const bool shuffleEnabled = settings.value(QStringLiteral("shuffleEnabled"), false).toBool();
+        if (shuffleEnabled) {
+            m_playbackMode = QStringLiteral("shuffle");
+        } else if (repeatMode == QStringLiteral("one")) {
+            m_playbackMode = QStringLiteral("singleLoop");
+        } else if (repeatMode == QStringLiteral("all")) {
+            m_playbackMode = QStringLiteral("sequentialLoop");
+        }
     }
-    m_shuffleEnabled = settings.value(QStringLiteral("shuffleEnabled"), false).toBool();
 
     QList<MediaItem> savedItems;
     savedItems.reserve(sources.size());
@@ -424,8 +470,9 @@ void PlaylistModel::saveSettings() const
 
     settings.setValue(QStringLiteral("sources"), sources);
     settings.setValue(QStringLiteral("currentIndex"), m_currentIndex);
-    settings.setValue(QStringLiteral("repeatMode"), m_repeatMode);
-    settings.setValue(QStringLiteral("shuffleEnabled"), m_shuffleEnabled);
+    settings.setValue(QStringLiteral("playbackMode"), m_playbackMode);
+    settings.setValue(QStringLiteral("repeatMode"), repeatMode());
+    settings.setValue(QStringLiteral("shuffleEnabled"), shuffleEnabled());
     settings.endGroup();
 }
 
@@ -450,8 +497,26 @@ void PlaylistModel::handlePlaybackFinished()
         return;
     }
 
-    if (hasNext()) {
-        next();
+    if (m_playbackMode == QStringLiteral("single")) {
+        return;
+    }
+
+    if (m_playbackMode == QStringLiteral("singleLoop")) {
+        playIndex(m_currentIndex);
+        return;
+    }
+
+    if (m_playbackMode == QStringLiteral("shuffle")) {
+        if (m_items.size() > 1) {
+            playIndex(randomNextIndex());
+        }
+        return;
+    }
+
+    if (m_currentIndex < m_items.size() - 1) {
+        playIndex(m_currentIndex + 1);
+    } else if (m_playbackMode == QStringLiteral("sequentialLoop")) {
+        playIndex(0);
     }
 }
 

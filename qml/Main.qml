@@ -19,6 +19,13 @@ ApplicationWindow {
     property bool windowSettingsReady: false
     property bool playlistPanelExpanded: false
     property bool dropActive: false
+    property bool controlsVisible: true
+    property bool shuttingDown: false
+    property bool quickMenuOpen: false
+    property real lastControlsPointerX: -1
+    property real lastControlsPointerY: -1
+    readonly property var playbackModeValues: ["single", "singleLoop", "sequential", "sequentialLoop", "shuffle"]
+    readonly property var playbackModeLabels: ["单个播放", "单个循环", "顺序播放", "顺序循环", "随机播放"]
 
     function applyWindowSettings() {
         if (windowSettings.windowX >= 0) {
@@ -44,9 +51,19 @@ ApplicationWindow {
     }
 
     function playbackRateIndex(rate) {
-        const values = [0.5, 0.75, 1, 1.25, 1.5, 2]
+        const values = [0.5, 0.75, 1, 1.25, 1.5, 2, 3]
         for (let i = 0; i < values.length; i++) {
             if (Math.abs(values[i] - rate) < 0.01) {
+                return i
+            }
+        }
+
+        return 2
+    }
+
+    function playbackModeIndex(mode) {
+        for (let i = 0; i < playbackModeValues.length; i++) {
+            if (playbackModeValues[i] === mode) {
                 return i
             }
         }
@@ -85,6 +102,66 @@ ApplicationWindow {
         }
     }
 
+    function revealControls() {
+        if (shuttingDown) {
+            return
+        }
+
+        controlsVisible = true
+        if (embeddedVideoActive) {
+            controlsHideTimer.restart()
+        } else {
+            controlsHideTimer.stop()
+        }
+    }
+
+    function revealControlsForPointer(x, y) {
+        if (Math.abs(x - lastControlsPointerX) < 0.5
+                && Math.abs(y - lastControlsPointerY) < 0.5) {
+            return
+        }
+
+        lastControlsPointerX = x
+        lastControlsPointerY = y
+        revealControls()
+    }
+
+    component IconToolButton: ToolButton {
+        id: iconButton
+
+        property string toolTipText: ""
+        property bool accent: false
+
+        implicitWidth: 38
+        implicitHeight: 36
+        padding: 0
+        font.pixelSize: 18
+        display: AbstractButton.TextOnly
+        ToolTip.visible: hovered && toolTipText.length > 0
+        ToolTip.text: toolTipText
+
+        contentItem: Text {
+            text: iconButton.text
+            color: iconButton.enabled ? (iconButton.accent ? "#101316" : "#d7dee8") : "#58616b"
+            font: iconButton.font
+            horizontalAlignment: Text.AlignHCenter
+            verticalAlignment: Text.AlignVCenter
+        }
+
+        background: Rectangle {
+            radius: 7
+            color: !iconButton.enabled
+                ? "#14191e"
+                : iconButton.down
+                    ? (iconButton.accent ? "#53c7ad" : "#2a333b")
+                    : iconButton.hovered
+                        ? (iconButton.accent ? "#7de2c8" : "#242c34")
+                        : (iconButton.accent ? "#69d8bd" : "#1a2026")
+            border.color: iconButton.accent ? "#83f0d2" : "#2d3740"
+            border.width: 1
+        }
+    }
+
     onXChanged: saveWindowSettings()
     onYChanged: saveWindowSettings()
     onWidthChanged: saveWindowSettings()
@@ -94,13 +171,33 @@ ApplicationWindow {
             Qt.callLater(saveWindowSettings)
         }
     }
+    onClosing: {
+        shuttingDown = true
+        quickMenuOpen = false
+        controlsHideTimer.stop()
+        controlsVisible = false
+        quickActions.close()
+        controls.close()
+        player.shutdown()
+    }
+    onEmbeddedVideoActiveChanged: {
+        if (embeddedVideoActive) {
+            revealControls()
+        } else {
+            controlsHideTimer.stop()
+            controlsVisible = true
+        }
+    }
     onPlaylistPanelExpandedChanged: {
         if (windowSettingsReady) {
             windowSettings.playlistPanelExpanded = playlistPanelExpanded
         }
     }
 
-    Component.onCompleted: applyWindowSettings()
+    Component.onCompleted: {
+        applyWindowSettings()
+        revealControls()
+    }
 
     Settings {
         id: windowSettings
@@ -110,6 +207,17 @@ ApplicationWindow {
         property int windowWidth: 1180
         property int windowHeight: 720
         property bool playlistPanelExpanded: false
+    }
+
+    Timer {
+        id: controlsHideTimer
+        interval: 5000
+        repeat: false
+        onTriggered: {
+            if (window.embeddedVideoActive && !window.quickMenuOpen) {
+                window.controlsVisible = false
+            }
+        }
     }
 
     Shortcut {
@@ -168,29 +276,29 @@ ApplicationWindow {
 
     FileDialog {
         id: fileDialog
-        title: "Open media"
+        title: "打开媒体"
         fileMode: FileDialog.OpenFiles
         nameFilters: [
-            "Media files (*.mp4 *.mkv *.mov *.avi *.webm *.mp3 *.flac *.wav *.aac *.ogg)",
-            "All files (*)"
+            "媒体文件 (*.mp4 *.mkv *.mov *.avi *.webm *.mp3 *.flac *.wav *.aac *.ogg)",
+            "所有文件 (*)"
         ]
         onAccepted: playlist.addSources(selectedFiles, true)
     }
 
     FileDialog {
         id: subtitleDialog
-        title: "Load subtitle"
+        title: "加载字幕"
         fileMode: FileDialog.OpenFile
         nameFilters: [
-            "Subtitle files (*.srt *.ass *.ssa *.vtt *.sub)",
-            "All files (*)"
+            "字幕文件 (*.srt *.ass *.ssa *.vtt *.sub)",
+            "所有文件 (*)"
         ]
         onAccepted: player.loadSubtitle(selectedFile)
     }
 
     Dialog {
         id: urlDialog
-        title: "Open URL"
+        title: "打开 URL"
         modal: true
         width: Math.min(window.width - 64, 560)
         x: Math.round((window.width - width) / 2)
@@ -248,7 +356,7 @@ ApplicationWindow {
                 top: parent.top
                 left: parent.left
                 right: playlistPanel.visible ? playlistPanel.left : parent.right
-                bottom: controls.top
+                bottom: parent.bottom
             }
             color: "#080a0c"
 
@@ -264,9 +372,20 @@ ApplicationWindow {
             MouseArea {
                 anchors.fill: parent
                 acceptedButtons: Qt.LeftButton
+                hoverEnabled: true
                 visible: window.embeddedVideoActive
-                onPressed: stage.forceActiveFocus(Qt.MouseFocusReason)
-                onDoubleClicked: window.visibility = window.visibility === Window.FullScreen ? Window.Windowed : Window.FullScreen
+                onEntered: window.revealControls()
+                onPositionChanged: function(mouse) {
+                    window.revealControlsForPointer(mouse.x, mouse.y)
+                }
+                onPressed: {
+                    window.revealControls()
+                    stage.forceActiveFocus(Qt.MouseFocusReason)
+                }
+                onDoubleClicked: {
+                    window.revealControls()
+                    window.visibility = window.visibility === Window.FullScreen ? Window.Windowed : Window.FullScreen
+                }
             }
 
             Column {
@@ -286,7 +405,7 @@ ApplicationWindow {
                     width: Math.min(stage.width - 80, 760)
                     anchors.horizontalCenter: parent.horizontalCenter
                     horizontalAlignment: Text.AlignHCenter
-                    text: player.source.length > 0 ? player.source : "Open a media file to start"
+                    text: player.source.length > 0 ? player.source : "打开媒体文件开始播放"
                     color: "#aab4c0"
                     elide: Text.ElideMiddle
                     font.pixelSize: 15
@@ -310,29 +429,236 @@ ApplicationWindow {
             border.width: 2
         }
 
-        Rectangle {
-            id: controls
-            height: 200
-            anchors {
-                left: parent.left
-                right: playlistPanel.visible ? playlistPanel.left : parent.right
-                bottom: parent.bottom
+        Window {
+            id: quickActions
+            title: ""
+            flags: Qt.FramelessWindowHint | Qt.Tool
+            transientParent: window
+            color: "transparent"
+            x: {
+                window.x
+                window.y
+                const pos = stage.mapToGlobal(Qt.point(0, 0))
+                return pos.x
             }
-            color: "#171b20"
+            y: {
+                window.x
+                window.y
+                const pos = stage.mapToGlobal(Qt.point(0, 0))
+                return pos.y
+            }
+            width: stage.width
+            height: window.quickMenuOpen ? 188 : 44
+            visible: !window.shuttingDown
+                && window.visibility !== Window.Minimized
+            property bool expanded: window.controlsVisible
+                || window.quickMenuOpen
+                || !window.embeddedVideoActive
+
+            MouseArea {
+                anchors.fill: parent
+                acceptedButtons: Qt.NoButton
+                hoverEnabled: true
+                onEntered: window.revealControls()
+                onPositionChanged: function(mouse) {
+                    window.revealControlsForPointer(mouse.x, mouse.y)
+                }
+            }
+
+            Item {
+                id: quickHeader
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.top: parent.top
+                height: 44
+                opacity: quickActions.expanded ? 1.0 : 0.0
+                visible: quickActions.expanded || opacity > 0.01
+
+                Behavior on opacity {
+                    NumberAnimation {
+                        duration: 160
+                        easing.type: Easing.OutCubic
+                    }
+                }
+
+                Rectangle {
+                    anchors.fill: parent
+                    color: "#d7121518"
+                }
+
+                RowLayout {
+                    anchors.fill: parent
+                    anchors.leftMargin: 8
+                    anchors.rightMargin: 12
+                    spacing: 8
+
+                    Item {
+                        id: quickMenuButton
+                        Layout.preferredWidth: 34
+                        Layout.preferredHeight: 30
+
+                        Rectangle {
+                            anchors.fill: parent
+                            radius: 7
+                            color: quickMenuMouse.pressed
+                                ? "#2a333b"
+                                : quickMenuMouse.containsMouse
+                                    ? "#242c34"
+                                    : "#1a2026"
+                            border.color: "#2d3740"
+                            border.width: 1
+                        }
+
+                        Text {
+                            anchors.centerIn: parent
+                            text: "\u2630"
+                            color: "#d7dee8"
+                            font.pixelSize: 16
+                            horizontalAlignment: Text.AlignHCenter
+                            verticalAlignment: Text.AlignVCenter
+                        }
+
+                        MouseArea {
+                            id: quickMenuMouse
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onEntered: window.revealControls()
+                            onPositionChanged: function(mouse) {
+                                window.revealControlsForPointer(mouse.x, mouse.y)
+                            }
+                            onClicked: {
+                                window.quickMenuOpen = !window.quickMenuOpen
+                                window.revealControls()
+                            }
+                        }
+                    }
+
+                    Label {
+                        text: playlist.currentTitle.length > 0 ? playlist.currentTitle : "Duck Player"
+                        color: "#d7dee8"
+                        elide: Text.ElideMiddle
+                        font.pixelSize: 13
+                        Layout.fillWidth: true
+                    }
+                }
+            }
+
+            Rectangle {
+                id: quickDropdown
+                x: 8
+                y: 48
+                width: 162
+                height: 136
+                radius: 8
+                color: "#ee171b20"
+                border.color: "#2e3943"
+                border.width: 1
+                visible: !window.shuttingDown
+                    && window.visibility !== Window.Minimized
+                    && window.quickMenuOpen
 
             ColumnLayout {
                 anchors.fill: parent
-                anchors.margins: 20
-                spacing: 14
+                anchors.margins: 8
+                spacing: 6
+
+                Button {
+                    text: "打开文件"
+                    Layout.fillWidth: true
+                    onClicked: {
+                        window.quickMenuOpen = false
+                        fileDialog.open()
+                    }
+                }
+
+                Button {
+                    text: "打开 URL"
+                    Layout.fillWidth: true
+                    onClicked: {
+                        window.quickMenuOpen = false
+                        urlDialog.open()
+                    }
+                }
+
+                Button {
+                    text: playlistPanel.visible ? "隐藏播放列表" : "显示播放列表"
+                    Layout.fillWidth: true
+                    enabled: window.canShowPlaylistPanel
+                    onClicked: {
+                        window.quickMenuOpen = false
+                        window.playlistPanelExpanded = !window.playlistPanelExpanded
+                    }
+                }
+            }
+        }
+        }
+
+        Window {
+            id: controls
+            title: ""
+            flags: Qt.FramelessWindowHint | Qt.Tool
+            transientParent: window
+            color: "transparent"
+            x: {
+                window.x
+                window.y
+                const pos = stage.mapToGlobal(Qt.point(0, 0))
+                return pos.x
+            }
+            y: {
+                window.x
+                window.y
+                const pos = stage.mapToGlobal(Qt.point(0, stage.height - height))
+                return pos.y
+            }
+            width: stage.width
+            height: player.errorMessage.length > 0 ? 132 : 104
+            property bool compact: width < 980
+            opacity: !window.shuttingDown
+                && window.visibility !== Window.Minimized
+                && (window.controlsVisible || !window.embeddedVideoActive) ? 1.0 : 0.01
+            visible: !window.shuttingDown
+                && window.visibility !== Window.Minimized
+
+            Behavior on opacity {
+                NumberAnimation {
+                    duration: 180
+                    easing.type: Easing.OutCubic
+                }
+            }
+
+            Rectangle {
+                anchors.fill: parent
+                color: "#e6171b20"
+            }
+
+            ColumnLayout {
+                anchors.fill: parent
+                anchors.leftMargin: 16
+                anchors.rightMargin: 16
+                anchors.topMargin: 10
+                anchors.bottomMargin: 10
+                spacing: 8
+
+                HoverHandler {
+                    onPointChanged: {
+                        if (hovered) {
+                            window.revealControlsForPointer(point.position.x, point.position.y)
+                        }
+                    }
+                }
 
                 RowLayout {
                     Layout.fillWidth: true
-                    spacing: 12
+                    spacing: 10
 
                     Label {
                         text: player.formatTime(player.position)
-                        color: "#d7dee8"
+                        color: "#f4f7fb"
                         font.family: "Consolas"
+                        font.bold: true
+                        horizontalAlignment: Text.AlignLeft
                         Layout.preferredWidth: 62
                     }
 
@@ -347,89 +673,94 @@ ApplicationWindow {
 
                     Label {
                         text: player.formatTime(player.duration)
-                        color: "#d7dee8"
+                        color: "#f4f7fb"
                         font.family: "Consolas"
+                        font.bold: true
                         horizontalAlignment: Text.AlignRight
-                        Layout.preferredWidth: 62
+                        Layout.preferredWidth: 68
                     }
                 }
 
                 RowLayout {
                     Layout.fillWidth: true
-                    spacing: 12
+                    Layout.preferredHeight: 42
+                    spacing: 9
 
-                    Button {
-                        text: "Open"
-                        onClicked: fileDialog.open()
-                    }
-
-                    Button {
-                        text: "URL"
-                        onClicked: urlDialog.open()
-                    }
-
-                    Button {
-                        text: "Prev"
+                    IconToolButton {
+                        text: "\u23ee"
                         enabled: playlist.hasPrevious
+                        toolTipText: "上一个"
                         onClicked: playlist.previous()
                     }
 
-                    Button {
-                        text: player.status === "Playing" ? "Pause" : "Play"
-                        onClicked: player.playPause()
-                    }
-
-                    Button {
-                        text: "Next"
-                        enabled: playlist.hasNext
-                        onClicked: playlist.next()
-                    }
-
-                    Button {
-                        text: playlist.repeatMode === "none" ? "Repeat Off" : playlist.repeatMode === "all" ? "Repeat All" : "Repeat One"
-                        onClicked: playlist.cycleRepeatMode()
-                    }
-
-                    Button {
-                        text: playlist.shuffleEnabled ? "Shuffle On" : "Shuffle Off"
-                        onClicked: playlist.toggleShuffle()
-                    }
-
-                    Button {
-                        text: "Stop"
-                        onClicked: player.stop()
-                    }
-
-                    Button {
-                        text: "-5s"
+                    IconToolButton {
+                        text: "-5"
+                        font.pixelSize: 14
+                        toolTipText: "后退 5 秒"
                         onClicked: player.seekRelative(-5)
                     }
 
-                    Button {
-                        text: "+5s"
+                    IconToolButton {
+                        implicitWidth: 46
+                        implicitHeight: 42
+                        accent: true
+                        text: player.status === "Playing" ? "\u23f8" : "\u25b6"
+                        font.pixelSize: 22
+                        toolTipText: player.status === "Playing" ? "暂停" : "播放"
+                        onClicked: player.playPause()
+                    }
+
+                    IconToolButton {
+                        text: "+5"
+                        font.pixelSize: 14
+                        toolTipText: "前进 5 秒"
                         onClicked: player.seekRelative(5)
+                    }
+
+                    IconToolButton {
+                        text: "\u23ed"
+                        enabled: playlist.hasNext
+                        toolTipText: "下一个"
+                        onClicked: playlist.next()
+                    }
+
+                    IconToolButton {
+                        text: "\u25a0"
+                        implicitWidth: 34
+                        font.pixelSize: 15
+                        toolTipText: "停止"
+                        onClicked: player.stop()
                     }
 
                     Item {
                         Layout.fillWidth: true
                     }
 
-                    Button {
-                        text: player.muted ? "Unmute" : "Mute"
-                        onClicked: player.toggleMuted()
+                    IconToolButton {
+                        visible: window.width >= 900
+                        text: playlistPanel.visible ? "\u2630" : "\u2637"
+                        enabled: window.visibility !== Window.FullScreen
+                        toolTipText: playlistPanel.visible ? "隐藏播放列表" : "显示播放列表"
+                        onClicked: window.playlistPanelExpanded = !window.playlistPanelExpanded
                     }
 
-                    Slider {
-                        from: 0
-                        to: 100
-                        value: player.volume
-                        Layout.preferredWidth: 150
-                        onMoved: player.setVolume(value)
+                    ComboBox {
+                        id: playbackModeBox
+                        model: window.playbackModeLabels
+                        currentIndex: window.playbackModeIndex(playlist.playbackMode)
+                        onActivated: playlist.setPlaybackMode(window.playbackModeValues[index])
+                        delegate: ItemDelegate {
+                            required property string modelData
+                            width: playbackModeBox.width
+                            text: modelData
+                        }
+                        Layout.preferredWidth: controls.compact ? 110 : 128
+                        Layout.preferredHeight: 32
                     }
 
                     ComboBox {
                         id: speedBox
-                        model: ["0.5x", "0.75x", "1x", "1.25x", "1.5x", "2x"]
+                        model: ["0.5x", "0.75x", "1x", "1.25x", "1.5x", "2x", "3x"]
                         currentIndex: window.playbackRateIndex(player.playbackRate)
                         onActivated: player.setPlaybackRate(parseFloat(model[index]))
                         delegate: ItemDelegate {
@@ -437,65 +768,49 @@ ApplicationWindow {
                             width: speedBox.width
                             text: modelData
                         }
-                        Layout.preferredWidth: 92
-                    }
-
-                    Button {
-                        visible: window.width >= 900
-                        text: playlistPanel.visible ? "Hide List" : "Playlist"
-                        enabled: window.visibility !== Window.FullScreen
-                        onClicked: window.playlistPanelExpanded = !window.playlistPanelExpanded
-                    }
-
-                    Button {
-                        text: window.visibility === Window.FullScreen ? "Exit Fullscreen" : "Fullscreen"
-                        onClicked: window.visibility = window.visibility === Window.FullScreen ? Window.Windowed : Window.FullScreen
-                    }
-                }
-
-                RowLayout {
-                    Layout.fillWidth: true
-                    spacing: 10
-
-                    Label {
-                        text: "Audio"
-                        color: "#d7dee8"
+                        Layout.preferredWidth: 82
+                        Layout.preferredHeight: 32
                     }
 
                     ComboBox {
                         id: audioTrackBox
+                        visible: !controls.compact
                         model: player.audioTracks
                         textRole: "label"
                         valueRole: "id"
                         enabled: count > 0
                         currentIndex: window.trackIndex(player.audioTracks, player.currentAudioTrackId)
                         onActivated: player.selectAudioTrack(currentValue)
-                        Layout.preferredWidth: 190
-                    }
-
-                    Label {
-                        text: "Subtitles"
-                        color: "#d7dee8"
-                    }
-
-                    ComboBox {
-                        id: subtitleTrackBox
-                        model: player.subtitleTracks
-                        textRole: "label"
-                        valueRole: "id"
-                        enabled: count > 0
-                        currentIndex: window.trackIndex(player.subtitleTracks, player.currentSubtitleTrackId)
-                        onActivated: player.selectSubtitleTrack(currentValue)
-                        Layout.preferredWidth: 210
+                        Layout.preferredWidth: 148
+                        Layout.preferredHeight: 32
                     }
 
                     Button {
-                        text: "Load Subtitle"
+                        visible: !controls.compact
+                        text: "字幕"
+                        Layout.preferredHeight: 32
                         onClicked: subtitleDialog.open()
                     }
 
-                    Item {
-                        Layout.fillWidth: true
+                    IconToolButton {
+                        text: player.muted ? "\u25cb" : "\u25cf"
+                        font.pixelSize: 15
+                        toolTipText: player.muted ? "取消静音" : "静音"
+                        onClicked: player.toggleMuted()
+                    }
+
+                    Slider {
+                        from: 0
+                        to: 100
+                        value: player.volume
+                        Layout.preferredWidth: controls.compact ? 72 : 108
+                        onMoved: player.setVolume(value)
+                    }
+
+                    IconToolButton {
+                        text: "\u26f6"
+                        toolTipText: window.visibility === Window.FullScreen ? "退出全屏" : "全屏"
+                        onClicked: window.visibility = window.visibility === Window.FullScreen ? Window.Windowed : Window.FullScreen
                     }
                 }
 
@@ -530,7 +845,7 @@ ApplicationWindow {
                     spacing: 8
 
                     Label {
-                        text: "Playlist"
+                        text: "播放列表"
                         color: "#f4f7fb"
                         font.pixelSize: 18
                         font.weight: Font.DemiBold
@@ -544,7 +859,7 @@ ApplicationWindow {
                     }
 
                     Button {
-                        text: "Hide"
+                        text: "隐藏"
                         onClicked: window.playlistPanelExpanded = false
                     }
                 }
@@ -554,13 +869,13 @@ ApplicationWindow {
                     spacing: 8
 
                     Button {
-                        text: "Add"
+                        text: "添加"
                         Layout.fillWidth: true
                         onClicked: fileDialog.open()
                     }
 
                     Button {
-                        text: "Clear"
+                        text: "清空"
                         enabled: playlist.count > 0
                         Layout.fillWidth: true
                         onClicked: playlist.clear()
@@ -694,7 +1009,7 @@ ApplicationWindow {
                             enabled: !dragArea.drag.active
                             z: 2
                             ToolTip.visible: hovered
-                            ToolTip.text: "Remove from playlist"
+                            ToolTip.text: "从播放列表移除"
                             onClicked: playlist.removeIndex(playlistItem.index)
                         }
                     }
@@ -706,7 +1021,7 @@ ApplicationWindow {
                     spacing: 8
 
                     Label {
-                        text: "Recent"
+                        text: "最近播放"
                         color: "#f4f7fb"
                         font.pixelSize: 16
                         font.weight: Font.DemiBold
@@ -726,7 +1041,7 @@ ApplicationWindow {
                     spacing: 8
 
                     Button {
-                        text: "Clear Recent"
+                        text: "清空最近"
                         Layout.fillWidth: true
                         onClicked: history.clear()
                     }
@@ -784,7 +1099,7 @@ ApplicationWindow {
                             text: "X"
                             z: 2
                             ToolTip.visible: hovered
-                            ToolTip.text: "Remove from recent"
+                            ToolTip.text: "从最近播放移除"
                             onClicked: history.removeIndex(historyItem.index)
                         }
                     }

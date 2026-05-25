@@ -110,15 +110,30 @@ MpvProcessBackend::MpvProcessBackend(QObject *parent)
 
 MpvProcessBackend::~MpvProcessBackend()
 {
-    disconnectIpc();
+    shutdown();
+}
+
+void MpvProcessBackend::shutdown()
+{
+    m_pollTimer.stop();
+    m_connectTimer.stop();
+
     if (m_process.state() != QProcess::NotRunning) {
         sendCommand(QJsonArray { QStringLiteral("quit") });
+        m_process.waitForFinished(2000);
+    }
+
+    disconnectIpc();
+    if (m_process.state() != QProcess::NotRunning) {
+        m_process.terminate();
         m_process.waitForFinished(1000);
     }
     if (m_process.state() != QProcess::NotRunning) {
         m_process.kill();
         m_process.waitForFinished(1000);
     }
+
+    setStatus(PlaybackStatus::Stopped);
 }
 
 QString MpvProcessBackend::backendName() const
@@ -217,7 +232,7 @@ void MpvProcessBackend::setMuted(bool muted)
 
 void MpvProcessBackend::setPlaybackRate(double rate)
 {
-    m_playbackRate = qBound(0.25, rate, 4.0);
+    m_playbackRate = qBound(0.25, rate, 3.0);
     emit playbackRateChanged(m_playbackRate);
     sendCommand(QJsonArray { QStringLiteral("set_property"), QStringLiteral("speed"), m_playbackRate });
 }

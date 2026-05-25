@@ -99,7 +99,7 @@ void MockPlayerBackend::setMuted(bool muted)
 
 void MockPlayerBackend::setPlaybackRate(double rate)
 {
-    m_playbackRate = qBound(0.25, rate, 4.0);
+    m_playbackRate = qBound(0.25, rate, 3.0);
     emit playbackRateChanged(m_playbackRate);
 }
 

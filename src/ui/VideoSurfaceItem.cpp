@@ -66,13 +66,13 @@ void VideoSurfaceItem::attachQuickWindow(QQuickWindow *quickWindow)
         quickWindow, &QQuickWindow::screenChanged, this, &VideoSurfaceItem::syncSurfaceWindow));
 }
 
-void VideoSurfaceItem::ensureSurfaceWindow()
+void VideoSurfaceItem::ensureSurfaceWindow(QQuickWindow *quickWindow)
 {
     if (m_surfaceWindow) {
         return;
     }
 
-    auto *surfaceWindow = new QWindow();
+    auto *surfaceWindow = new QWindow(quickWindow);
     surfaceWindow->setFlags(Qt::FramelessWindowHint | Qt::SubWindow | Qt::WindowTransparentForInput);
     surfaceWindow->setTitle(QStringLiteral("Duck Player Video Surface"));
     surfaceWindow->create();
@@ -92,7 +92,7 @@ void VideoSurfaceItem::syncSurfaceWindow()
         return;
     }
 
-    ensureSurfaceWindow();
+    ensureSurfaceWindow(quickWindow);
     if (!m_surfaceWindow) {
         return;
     }

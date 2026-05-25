@@ -132,7 +132,7 @@ try {
     }
 
     if (-not $closed -or -not $process.HasExited) {
-        Write-Warning "Playback smoke app stayed alive after close request; it will be cleaned up."
+        throw "Playback smoke app did not close cleanly after close request."
     }
 
     Write-Host "Playback smoke test passed with $($runtime.selectedBackend): $SmokeMediaPath"

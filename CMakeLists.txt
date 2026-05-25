@@ -28,6 +28,12 @@ qt_add_executable(duck-player
     src/main.cpp
 )
 
+if(WIN32)
+    target_sources(duck-player PRIVATE
+        resources/duck-player.rc
+    )
+endif()
+
 qt_add_qml_module(duck-player
     URI DuckPlayer
     VERSION 1.0
@@ -49,6 +55,12 @@ qt_add_qml_module(duck-player
         src/playlist/PlaylistModel.h
         src/ui/VideoSurfaceItem.cpp
         src/ui/VideoSurfaceItem.h
+)
+
+qt_add_resources(duck-player "app_assets"
+    PREFIX "/"
+    FILES
+        logo2.png
 )
 
 target_link_libraries(duck-player

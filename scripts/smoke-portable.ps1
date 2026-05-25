@@ -45,7 +45,9 @@ try {
     }
 
     $closed = $process.CloseMainWindow()
-    Start-Sleep -Seconds 1
+    if ($closed) {
+        $process.WaitForExit(10000) | Out-Null
+    }
 
     if (-not $closed -or -not $process.HasExited) {
         throw "Portable app did not close cleanly after smoke test."

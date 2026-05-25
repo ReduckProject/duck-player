@@ -3,6 +3,7 @@
 #include <QByteArray>
 #include <QCoreApplication>
 #include <QDir>
+#include <QElapsedTimer>
 #include <QFileInfo>
 #include <QStandardPaths>
 #include <QVariantMap>
@@ -328,7 +329,7 @@ void MpvLibBackend::setMuted(bool muted)
 
 void MpvLibBackend::setPlaybackRate(double rate)
 {
-    m_playbackRate = qBound(0.25, rate, 4.0);
+    m_playbackRate = qBound(0.25, rate, 3.0);
     emit playbackRateChanged(m_playbackRate);
     setDoubleProperty("speed", m_playbackRate);
 }
@@ -374,6 +375,12 @@ void MpvLibBackend::selectSubtitleTrack(const QString &trackId)
         QStringLiteral("sid"),
         m_currentSubtitleTrackId
     });
+}
+
+void MpvLibBackend::shutdown()
+{
+    destroyHandle();
+    setStatus(PlaybackStatus::Stopped);
 }
 
 QString MpvLibBackend::findLibMpvLibrary()
@@ -485,6 +492,21 @@ void MpvLibBackend::destroyHandle()
     m_eventTimer.stop();
     if (!m_handle) {
         return;
+    }
+
+    sendCommand(QStringList { QStringLiteral("stop") });
+    sendCommand(QStringList { QStringLiteral("quit") });
+
+    QElapsedTimer timer;
+    timer.start();
+    while (timer.elapsed() < 500) {
+        const mpv_event *event = m_api.waitEvent(m_handle, 0.05);
+        if (!event || event->event_id == MpvEventNone) {
+            continue;
+        }
+        if (event->event_id == MpvEventShutdown) {
+            break;
+        }
     }
 
     m_api.terminateDestroy(m_handle);

@@ -92,4 +92,4 @@ Run:
 .\scripts\check-release-readiness.ps1 -SkipDeploy -PlaybackMediaPath "G:\youtube-vedio"
 ```
 
-Review any warnings before publishing. The playback smoke may warn that the app needed cleanup after close request; treat that as a known cleanup issue only if playback itself passed.
+Review any warnings before publishing. Playback smoke must close cleanly without requiring cleanup.

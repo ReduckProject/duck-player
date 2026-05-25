@@ -34,6 +34,7 @@ public:
     void loadSubtitle(const QUrl &source) override;
     void selectAudioTrack(const QString &trackId) override;
     void selectSubtitleTrack(const QString &trackId) override;
+    void shutdown() override;
 
 private:
     struct Api {

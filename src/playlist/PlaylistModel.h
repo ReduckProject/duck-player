@@ -11,9 +11,11 @@ class PlaylistModel final : public QAbstractListModel
 {
     Q_OBJECT
     Q_PROPERTY(int currentIndex READ currentIndex NOTIFY currentIndexChanged)
+    Q_PROPERTY(QString currentTitle READ currentTitle NOTIFY currentIndexChanged)
     Q_PROPERTY(int count READ count NOTIFY countChanged)
     Q_PROPERTY(bool hasPrevious READ hasPrevious NOTIFY navigationChanged)
     Q_PROPERTY(bool hasNext READ hasNext NOTIFY navigationChanged)
+    Q_PROPERTY(QString playbackMode READ playbackMode WRITE setPlaybackMode NOTIFY playbackModeChanged)
     Q_PROPERTY(QString repeatMode READ repeatMode WRITE setRepeatMode NOTIFY playbackModeChanged)
     Q_PROPERTY(bool shuffleEnabled READ shuffleEnabled WRITE setShuffleEnabled NOTIFY playbackModeChanged)
 
@@ -32,9 +34,11 @@ public:
     QHash<int, QByteArray> roleNames() const override;
 
     int currentIndex() const;
+    QString currentTitle() const;
     int count() const;
     bool hasPrevious() const;
     bool hasNext() const;
+    QString playbackMode() const;
     QString repeatMode() const;
     bool shuffleEnabled() const;
 
@@ -46,6 +50,7 @@ public:
     Q_INVOKABLE void removeIndex(int index);
     Q_INVOKABLE void moveIndex(int from, int to);
     Q_INVOKABLE void clear();
+    Q_INVOKABLE void setPlaybackMode(const QString &mode);
     Q_INVOKABLE void setRepeatMode(const QString &mode);
     Q_INVOKABLE void cycleRepeatMode();
     Q_INVOKABLE void setShuffleEnabled(bool enabled);
@@ -64,6 +69,7 @@ private:
     };
 
     static QString normalizeSource(const QString &source);
+    static QString normalizePlaybackMode(const QString &mode);
     static QString titleForSource(const QString &source);
 
     void loadSettings();
@@ -76,6 +82,5 @@ private:
     PlayerController *m_player = nullptr;
     QList<MediaItem> m_items;
     int m_currentIndex = -1;
-    QString m_repeatMode = QStringLiteral("none");
-    bool m_shuffleEnabled = false;
+    QString m_playbackMode = QStringLiteral("sequential");
 };

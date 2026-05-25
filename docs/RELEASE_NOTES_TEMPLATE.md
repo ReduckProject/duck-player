@@ -23,7 +23,6 @@ Release date: {{YYYY-MM-DD}}
 
 ## Known Issues
 
-- Playback smoke tests may need cleanup after close request; publish only after playback itself has passed.
 - {{Any release-specific issue or "None known"}}
 
 ## Verification

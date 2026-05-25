@@ -89,7 +89,7 @@ PlayerController::PlayerController(IPlayerBackend *backend, QObject *parent)
 
 PlayerController::~PlayerController()
 {
-    saveResumePosition();
+    shutdown();
 }
 
 QString PlayerController::backendName() const
@@ -247,6 +247,18 @@ void PlayerController::selectSubtitleTrack(const QString &trackId)
     m_backend->selectSubtitleTrack(trackId);
 }
 
+void PlayerController::shutdown()
+{
+    if (m_shutdown) {
+        return;
+    }
+
+    m_shutdown = true;
+    m_resumeSaveTimer.stop();
+    saveResumePosition();
+    m_backend->shutdown();
+}
+
 QString PlayerController::formatTime(double seconds) const
 {
     if (seconds < 0.0) {
@@ -300,7 +312,7 @@ void PlayerController::loadPlaybackSettings()
     settings.beginGroup(QStringLiteral("playback"));
     m_volume = qBound(0.0, settings.value(QStringLiteral("volume"), m_volume).toDouble(), 100.0);
     m_muted = settings.value(QStringLiteral("muted"), m_muted).toBool();
-    m_playbackRate = qBound(0.25, settings.value(QStringLiteral("playbackRate"), m_playbackRate).toDouble(), 4.0);
+    m_playbackRate = qBound(0.25, settings.value(QStringLiteral("playbackRate"), m_playbackRate).toDouble(), 3.0);
     settings.endGroup();
 }
 

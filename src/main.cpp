@@ -1,5 +1,6 @@
 #include <QGuiApplication>
 #include <QFileInfo>
+#include <QIcon>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
 #include <QQuickStyle>
@@ -24,6 +25,7 @@ int main(int argc, char *argv[])
     QCoreApplication::setApplicationName(QStringLiteral("Duck Player"));
     QCoreApplication::setOrganizationName(QStringLiteral("Duck Player"));
     QCoreApplication::setApplicationVersion(QStringLiteral(DUCK_PLAYER_VERSION));
+    app.setWindowIcon(QIcon(QStringLiteral(":/logo2.png")));
 
     QQuickStyle::setStyle(QStringLiteral("Fusion"));
     qmlRegisterType<VideoSurfaceItem>("DuckPlayer", 1, 0, "VideoSurfaceItem");
@@ -43,6 +45,8 @@ int main(int argc, char *argv[])
     PlaylistModel playlist(&player);
     HistoryModel history(&player);
     QVariantList startupSources;
+
+    QObject::connect(&app, &QCoreApplication::aboutToQuit, &player, &PlayerController::shutdown);
 
     const QStringList arguments = app.arguments();
     for (int i = 1; i < arguments.size(); ++i) {

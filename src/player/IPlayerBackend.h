@@ -41,6 +41,10 @@ public:
     virtual void loadSubtitle(const QUrl &source) = 0;
     virtual void selectAudioTrack(const QString &trackId) = 0;
     virtual void selectSubtitleTrack(const QString &trackId) = 0;
+    virtual void shutdown()
+    {
+        stop();
+    }
 
 signals:
     void sourceChanged(const QUrl &source);

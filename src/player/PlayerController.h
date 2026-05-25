@@ -58,6 +58,7 @@ public:
     Q_INVOKABLE void loadSubtitle(const QString &source);
     Q_INVOKABLE void selectAudioTrack(const QString &trackId);
     Q_INVOKABLE void selectSubtitleTrack(const QString &trackId);
+    Q_INVOKABLE void shutdown();
     Q_INVOKABLE QString formatTime(double seconds) const;
 
 signals:
@@ -99,4 +100,5 @@ private:
     QString m_currentAudioTrackId = QStringLiteral("auto");
     QString m_currentSubtitleTrackId = QStringLiteral("no");
     QString m_errorMessage;
+    bool m_shutdown = false;
 };
