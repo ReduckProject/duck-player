@@ -47,6 +47,16 @@ function Ensure-RegistryKey {
     }
 }
 
+function Get-HkcuSubKeyPath {
+    param([string]$Path)
+
+    if (-not $Path.StartsWith("HKCU:\", [System.StringComparison]::OrdinalIgnoreCase)) {
+        throw "Only HKCU registry paths are supported: $Path"
+    }
+
+    return $Path.Substring("HKCU:\".Length).Replace("/", "\")
+}
+
 function Set-RegistryDefaultValue {
     param(
         [string]$Path,
@@ -54,9 +64,13 @@ function Set-RegistryDefaultValue {
     )
 
     if ($PSCmdlet.ShouldProcess($Path, "Set default registry value")) {
-        New-Item -Path $Path -Force | Out-Null
-        $key = Get-Item -LiteralPath $Path
-        $key.SetValue("", $Value)
+        $subKeyPath = Get-HkcuSubKeyPath -Path $Path
+        $key = [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey($subKeyPath, $true)
+        try {
+            $key.SetValue("", $Value, [Microsoft.Win32.RegistryValueKind]::String)
+        } finally {
+            $key.Dispose()
+        }
     }
 }
 
@@ -80,9 +94,13 @@ function Set-RegistryNoneValue {
     )
 
     if ($PSCmdlet.ShouldProcess("$Path\$Name", "Set registry value")) {
-        New-Item -Path $Path -Force | Out-Null
-        $key = Get-Item -LiteralPath $Path
-        $key.SetValue($Name, [byte[]]@(), [Microsoft.Win32.RegistryValueKind]::None)
+        $subKeyPath = Get-HkcuSubKeyPath -Path $Path
+        $key = [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey($subKeyPath, $true)
+        try {
+            $key.SetValue($Name, [byte[]]@(), [Microsoft.Win32.RegistryValueKind]::None)
+        } finally {
+            $key.Dispose()
+        }
     }
 }
 

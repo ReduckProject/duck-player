@@ -222,7 +222,13 @@ To remove these entries:
 .\scripts\unregister-file-associations.ps1
 ```
 
+To run a temporary association smoke test without touching real media extensions:
+
+```powershell
+.\scripts\smoke-file-associations.ps1 -SkipBuild
+```
+
 ## Next Implementation Steps
 
-1. Validate Windows file association behavior from Explorer.
-2. Select the Duck Player project license before publishing binary releases.
+1. Select the Duck Player project license before publishing binary releases.
+2. Add installer packaging once the license choice is settled.

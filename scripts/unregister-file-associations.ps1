@@ -52,6 +52,16 @@ function Remove-RegistryKeyIfPresent {
     }
 }
 
+function Get-HkcuSubKeyPath {
+    param([string]$Path)
+
+    if (-not $Path.StartsWith("HKCU:\", [System.StringComparison]::OrdinalIgnoreCase)) {
+        throw "Only HKCU registry paths are supported: $Path"
+    }
+
+    return $Path.Substring("HKCU:\".Length).Replace("/", "\")
+}
+
 function Remove-RegistryDefaultIfMatches {
     param(
         [string]$Path,
@@ -62,15 +72,51 @@ function Remove-RegistryDefaultIfMatches {
         return
     }
 
-    $key = Get-Item -LiteralPath $Path
-    $currentValue = $key.GetValue("")
-    if ($currentValue -ne $ExpectedValue) {
-        return
+    if ($PSCmdlet.ShouldProcess($Path, "Remove default registry value")) {
+        $subKeyPath = Get-HkcuSubKeyPath -Path $Path
+        $key = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey($subKeyPath, $true)
+        if (-not $key) {
+            return
+        }
+
+        try {
+            $currentValue = $key.GetValue("")
+            if ($currentValue -eq $ExpectedValue) {
+                $key.DeleteValue("", $false)
+            }
+        } finally {
+            $key.Dispose()
+        }
+    }
+}
+
+function Test-ProgIdStillReferenced {
+    $classesRoot = "HKCU:\Software\Classes"
+    if (-not (Test-Path -LiteralPath $classesRoot)) {
+        return $false
     }
 
-    if ($PSCmdlet.ShouldProcess($Path, "Remove default registry value")) {
-        $key.DeleteValue("", $false)
+    $extensionKeys = Get-ChildItem -LiteralPath $classesRoot -ErrorAction SilentlyContinue |
+        Where-Object { $_.PSChildName.StartsWith(".") }
+
+    foreach ($extensionKey in $extensionKeys) {
+        $key = Get-Item -LiteralPath $extensionKey.PSPath
+        if ($key.GetValue("") -eq $ProgId) {
+            return $true
+        }
+
+        $openWithProgIdsPath = Join-Path $extensionKey.PSPath "OpenWithProgids"
+        if (-not (Test-Path -LiteralPath $openWithProgIdsPath)) {
+            continue
+        }
+
+        $openWithKey = Get-Item -LiteralPath $openWithProgIdsPath
+        if ($openWithKey.GetValueNames() -contains $ProgId) {
+            return $true
+        }
     }
+
+    return $false
 }
 
 function Notify-ShellAssociationChanged {
@@ -109,15 +155,20 @@ foreach ($extension in $Extensions) {
     }
 }
 
-if (Test-Path -LiteralPath $ApplicationPath) {
-    if ($PSCmdlet.ShouldProcess($ApplicationPath, "Remove Duck Player application registration")) {
-        Remove-Item -LiteralPath $ApplicationPath -Recurse -Force
+$progIdStillReferenced = Test-ProgIdStillReferenced
+if ($progIdStillReferenced) {
+    Write-Host "Duck Player application registration was kept because extension entries still reference $ProgId."
+} else {
+    if (Test-Path -LiteralPath $ApplicationPath) {
+        if ($PSCmdlet.ShouldProcess($ApplicationPath, "Remove Duck Player application registration")) {
+            Remove-Item -LiteralPath $ApplicationPath -Recurse -Force
+        }
     }
-}
 
-if (Test-Path -LiteralPath $ProgIdPath) {
-    if ($PSCmdlet.ShouldProcess($ProgIdPath, "Remove Duck Player ProgID registration")) {
-        Remove-Item -LiteralPath $ProgIdPath -Recurse -Force
+    if (Test-Path -LiteralPath $ProgIdPath) {
+        if ($PSCmdlet.ShouldProcess($ProgIdPath, "Remove Duck Player ProgID registration")) {
+            Remove-Item -LiteralPath $ProgIdPath -Recurse -Force
+        }
     }
 }
 

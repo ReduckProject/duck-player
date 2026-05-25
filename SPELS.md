@@ -124,6 +124,9 @@ Startup media arguments
 File association scripts
   Register and unregister Duck Player as a current-user Windows Open With target for common media extensions.
 
+File association smoke check
+  Uses a temporary extension to verify current-user registration, shell launch, and cleanup without touching real media defaults.
+
 Third-party notices
   Tracks Qt, mpv, and FFmpeg packaging obligations and checks that portable builds include notice material.
 
@@ -207,6 +210,7 @@ Plan for:
 - Clear license documentation
 - Portable build option
 - File association support for portable builds
+- File association smoke validation
 - Installer build later
 
 ## Licensing Notes
