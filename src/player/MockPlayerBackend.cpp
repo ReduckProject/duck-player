@@ -133,7 +133,9 @@ void MockPlayerBackend::tick()
     if (m_position >= m_duration) {
         m_position = m_duration;
         emit positionChanged(m_position);
-        stop();
+        m_timer.stop();
+        setStatus(PlaybackStatus::Stopped);
+        emit playbackFinished();
         return;
     }
 

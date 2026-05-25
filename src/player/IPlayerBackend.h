@@ -54,5 +54,6 @@ signals:
     void subtitleTracksChanged(const QVariantList &tracks);
     void currentAudioTrackChanged(const QString &trackId);
     void currentSubtitleTrackChanged(const QString &trackId);
+    void playbackFinished();
     void errorOccurred(const QString &message);
 };

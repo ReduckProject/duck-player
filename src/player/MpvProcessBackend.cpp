@@ -405,6 +405,9 @@ void MpvProcessBackend::handleIpcLine(const QByteArray &line)
         requestProperty(QStringLiteral("sid"));
     } else if (eventName == QStringLiteral("end-file")) {
         setStatus(PlaybackStatus::Stopped);
+        if (object.value(QStringLiteral("reason")).toString() == QStringLiteral("eof")) {
+            emit playbackFinished();
+        }
     } else if (eventName == QStringLiteral("shutdown")) {
         setStatus(PlaybackStatus::Stopped);
     }

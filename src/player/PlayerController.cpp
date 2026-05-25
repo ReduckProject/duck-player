@@ -66,6 +66,8 @@ PlayerController::PlayerController(IPlayerBackend *backend, QObject *parent)
         emit currentSubtitleTrackChanged();
     });
 
+    connect(m_backend, &IPlayerBackend::playbackFinished, this, &PlayerController::playbackFinished);
+
     connect(m_backend, &IPlayerBackend::errorOccurred, this, [this](const QString &message) {
         m_errorMessage = message;
         emit errorMessageChanged();

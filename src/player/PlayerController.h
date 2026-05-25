@@ -72,6 +72,7 @@ signals:
     void subtitleTracksChanged();
     void currentAudioTrackChanged();
     void currentSubtitleTrackChanged();
+    void playbackFinished();
     void errorMessageChanged();
 
 private:

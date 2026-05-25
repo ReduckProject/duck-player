@@ -13,6 +13,7 @@ PlaylistModel::PlaylistModel(PlayerController *player, QObject *parent)
 {
     Q_ASSERT(m_player);
     loadSettings();
+    connect(m_player, &PlayerController::playbackFinished, this, &PlaylistModel::handlePlaybackFinished);
 }
 
 int PlaylistModel::rowCount(const QModelIndex &parent) const
@@ -394,6 +395,17 @@ void PlaylistModel::setCurrentIndex(int index)
     emitRowActiveChanged(m_currentIndex);
     emit currentIndexChanged();
     emit navigationChanged();
+}
+
+void PlaylistModel::handlePlaybackFinished()
+{
+    if (m_items.isEmpty() || m_currentIndex < 0) {
+        return;
+    }
+
+    if (hasNext()) {
+        next();
+    }
 }
 
 int PlaylistModel::randomNextIndex() const

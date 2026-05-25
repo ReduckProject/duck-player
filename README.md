@@ -97,6 +97,7 @@ Current playlist controls:
 - Use `Prev` and `Next` to move through the queue
 - Use `Repeat` to cycle between off, all, and one
 - Use `Shuffle` to randomize manual next/previous navigation
+- Finished playback advances according to repeat and shuffle settings
 - Use `Clear` to stop playback and empty the queue
 
 ## Tracks And Subtitles
@@ -146,6 +147,6 @@ Then open:
 ## Next Implementation Steps
 
 1. Package an optional mpv runtime for portable builds.
-2. Add automatic next-item handling when playback ends.
-3. Improve the embedded video surface sizing and focus behavior.
+2. Improve the embedded video surface sizing and focus behavior.
+3. Add drag-and-drop playlist reordering.
 4. Replace the process backend with direct `libmpv` integration when dependency packaging is settled.

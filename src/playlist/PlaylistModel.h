@@ -68,6 +68,7 @@ private:
     void loadSettings();
     void saveSettings() const;
     void setCurrentIndex(int index);
+    void handlePlaybackFinished();
     int randomNextIndex() const;
     void emitRowActiveChanged(int index);
 

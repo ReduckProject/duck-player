@@ -114,6 +114,9 @@ PlaylistService
 PlaylistModel
   Exposes the current queue to QML and persists the queue, repeat mode, and shuffle state with QSettings.
 
+Playback completion
+  Advances the queue according to repeat and shuffle settings when playback ends naturally.
+
 SubtitleService
   Loads external subtitles and exposes subtitle track state.
 
