@@ -1,6 +1,7 @@
 #pragma once
 
 #include <QObject>
+#include <QString>
 #include <QUrl>
 
 class IPlayerBackend : public QObject
@@ -23,6 +24,9 @@ public:
     }
 
     ~IPlayerBackend() override = default;
+
+    virtual QString backendName() const = 0;
+    virtual bool isAvailable() const = 0;
 
     virtual void open(const QUrl &source) = 0;
     virtual void play() = 0;

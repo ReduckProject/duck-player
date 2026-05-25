@@ -10,7 +10,7 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-find_package(Qt6 REQUIRED COMPONENTS Quick QuickControls2)
+find_package(Qt6 REQUIRED COMPONENTS Network Quick QuickControls2)
 
 qt_standard_project_setup(REQUIRES 6.5)
 
@@ -29,6 +29,8 @@ qt_add_qml_module(duck-player
         qml/Main.qml
     SOURCES
         src/player/IPlayerBackend.h
+        src/player/MpvProcessBackend.cpp
+        src/player/MpvProcessBackend.h
         src/player/MockPlayerBackend.cpp
         src/player/MockPlayerBackend.h
         src/player/PlayerController.cpp
@@ -39,6 +41,7 @@ target_link_libraries(duck-player
     PRIVATE
         Qt6::Quick
         Qt6::QuickControls2
+        Qt6::Network
 )
 
 set_target_properties(duck-player PROPERTIES

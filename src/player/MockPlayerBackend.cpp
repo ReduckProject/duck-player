@@ -9,6 +9,16 @@ MockPlayerBackend::MockPlayerBackend(QObject *parent)
     connect(&m_timer, &QTimer::timeout, this, &MockPlayerBackend::tick);
 }
 
+QString MockPlayerBackend::backendName() const
+{
+    return QStringLiteral("Mock backend");
+}
+
+bool MockPlayerBackend::isAvailable() const
+{
+    return true;
+}
+
 void MockPlayerBackend::open(const QUrl &source)
 {
     m_source = source;

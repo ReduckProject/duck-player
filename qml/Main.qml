@@ -104,7 +104,7 @@ ApplicationWindow {
 
                 Label {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    text: player.status
+                    text: player.status + " · " + player.backendName
                     color: "#7de2c8"
                     font.pixelSize: 14
                 }

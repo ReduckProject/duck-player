@@ -9,6 +9,7 @@
 class PlayerController final : public QObject
 {
     Q_OBJECT
+    Q_PROPERTY(QString backendName READ backendName CONSTANT)
     Q_PROPERTY(QString source READ source NOTIFY sourceChanged)
     Q_PROPERTY(QString status READ status NOTIFY statusChanged)
     Q_PROPERTY(double position READ position NOTIFY positionChanged)
@@ -21,6 +22,7 @@ class PlayerController final : public QObject
 public:
     explicit PlayerController(IPlayerBackend *backend, QObject *parent = nullptr);
 
+    QString backendName() const;
     QString source() const;
     QString status() const;
     double position() const;

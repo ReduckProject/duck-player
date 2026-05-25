@@ -9,9 +9,10 @@ The project currently contains:
 - Qt/QML application scaffold
 - Player controller exposed to QML
 - Playback backend interface
+- mpv process backend with JSON IPC control
 - Mock backend for early UI and control development
 
-The mock backend does not decode real media yet. It exists so the UI and controller flow can be built before libmpv is wired in.
+If `mpv.exe` is available, Duck Player uses mpv for real playback. If `mpv.exe` is not found, it falls back to the mock backend so the UI remains usable.
 
 ## Requirements
 
@@ -66,6 +67,20 @@ If your Qt version is installed somewhere else, replace the path with your local
 
 For Visual Studio generator builds, the executable path may vary depending on the selected configuration and generator output layout.
 
+## Optional mpv Runtime
+
+Install mpv to enable real media playback:
+
+```powershell
+winget install --id shinchiro.mpv --source winget
+```
+
+Alternatively, put `mpv.exe` beside `duck-player.exe`, put it in `build-mingw\mpv\mpv.exe`, or set:
+
+```powershell
+$env:DUCK_PLAYER_MPV = "C:\Path\To\mpv.exe"
+```
+
 ## Make The Build Output Double-Clickable
 
 The build output depends on Qt DLLs. If you open `build-mingw\duck-player.exe` directly, Windows may report missing Qt dependencies until the Qt runtime is deployed beside it.
@@ -98,8 +113,7 @@ Then open:
 
 ## Next Implementation Steps
 
-1. Replace `MockPlayerBackend` with `MpvBackend`.
-2. Embed the mpv render target into the Qt window.
-3. Map mpv events to `PlayerController` state.
-4. Add playlist and recent-file persistence.
-5. Add subtitle and audio-track controls.
+1. Embed the mpv render target into the Qt window.
+2. Add playlist and recent-file persistence.
+3. Add subtitle and audio-track controls.
+4. Replace the process backend with direct `libmpv` integration when dependency packaging is settled.

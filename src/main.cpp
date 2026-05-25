@@ -3,6 +3,7 @@
 #include <QQmlContext>
 #include <QQuickStyle>
 
+#include "player/MpvProcessBackend.h"
 #include "player/MockPlayerBackend.h"
 #include "player/PlayerController.h"
 
@@ -16,8 +17,12 @@ int main(int argc, char *argv[])
 
     QQuickStyle::setStyle(QStringLiteral("Fusion"));
 
-    MockPlayerBackend backend;
-    PlayerController player(&backend);
+    MpvProcessBackend mpvBackend;
+    MockPlayerBackend mockBackend;
+    IPlayerBackend *backend = mpvBackend.isAvailable()
+        ? static_cast<IPlayerBackend *>(&mpvBackend)
+        : static_cast<IPlayerBackend *>(&mockBackend);
+    PlayerController player(backend);
 
     QQmlApplicationEngine engine;
     engine.rootContext()->setContextProperty(QStringLiteral("player"), &player);

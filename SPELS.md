@@ -58,6 +58,8 @@ The first milestone should include:
 - Basic subtitle loading
 - Keyboard shortcuts
 
+The first real playback bridge can use an external `mpv.exe` process controlled through mpv JSON IPC. This keeps the app useful while direct `libmpv` rendering and packaging are being designed.
+
 Keyboard shortcut baseline:
 
 ```text
@@ -95,6 +97,9 @@ IPlayerBackend
 
 MpvBackend
   Wraps libmpv commands, properties, and events.
+
+MpvProcessBackend
+  Transitional backend that launches mpv.exe and controls it through JSON IPC.
 
 PlaylistService
   Manages queue order, repeat mode, shuffle, and current item.

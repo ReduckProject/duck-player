@@ -11,6 +11,9 @@ class MockPlayerBackend final : public IPlayerBackend
 public:
     explicit MockPlayerBackend(QObject *parent = nullptr);
 
+    QString backendName() const override;
+    bool isAvailable() const override;
+
     void open(const QUrl &source) override;
     void play() override;
     void pause() override;

@@ -47,6 +47,11 @@ PlayerController::PlayerController(IPlayerBackend *backend, QObject *parent)
     });
 }
 
+QString PlayerController::backendName() const
+{
+    return m_backend->backendName();
+}
+
 QString PlayerController::source() const
 {
     return m_source.toDisplayString();
