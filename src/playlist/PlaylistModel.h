@@ -44,6 +44,7 @@ public:
     Q_INVOKABLE void previous();
     Q_INVOKABLE void next();
     Q_INVOKABLE void removeIndex(int index);
+    Q_INVOKABLE void moveIndex(int from, int to);
     Q_INVOKABLE void clear();
     Q_INVOKABLE void setRepeatMode(const QString &mode);
     Q_INVOKABLE void cycleRepeatMode();

@@ -399,37 +399,112 @@ ApplicationWindow {
                     spacing: 4
                     model: playlist
                     currentIndex: playlist.currentIndex
+                    interactive: !playlistDragging
+                    property bool playlistDragging: false
 
-                    delegate: ItemDelegate {
+                    function dropIndexFor(item) {
+                        if (count <= 0) {
+                            return -1
+                        }
+
+                        const centerY = item.y + item.height / 2
+                        const hitIndex = indexAt(item.width / 2, centerY)
+                        if (hitIndex >= 0) {
+                            return hitIndex
+                        }
+                        if (centerY < contentY) {
+                            return 0
+                        }
+                        if (centerY > contentY + height) {
+                            return count - 1
+                        }
+                        return item.index
+                    }
+
+                    displaced: Transition {
+                        NumberAnimation {
+                            properties: "x,y"
+                            duration: 110
+                            easing.type: Easing.OutCubic
+                        }
+                    }
+
+                    delegate: Item {
                         id: playlistItem
                         required property int index
                         required property string title
                         required property string source
                         required property bool active
+                        property bool dragged: false
+                        property real dragStartY: 0
 
                         width: playlistView.width
                         height: 54
-                        highlighted: active
-                        onClicked: playlist.playIndex(index)
+                        z: dragArea.drag.active ? 10 : 0
 
-                        contentItem: Column {
-                            spacing: 4
+                        ItemDelegate {
+                            anchors.fill: parent
+                            highlighted: playlistItem.active
 
-                            Label {
-                                width: playlistItem.width - 24
-                                text: playlistItem.title
-                                color: playlistItem.active ? "#7de2c8" : "#d7dee8"
-                                elide: Text.ElideRight
-                                font.pixelSize: 14
-                                font.weight: playlistItem.active ? Font.DemiBold : Font.Normal
+                            contentItem: Column {
+                                spacing: 4
+
+                                Label {
+                                    width: playlistItem.width - 24
+                                    text: playlistItem.title
+                                    color: playlistItem.active ? "#7de2c8" : "#d7dee8"
+                                    elide: Text.ElideRight
+                                    font.pixelSize: 14
+                                    font.weight: playlistItem.active ? Font.DemiBold : Font.Normal
+                                }
+
+                                Label {
+                                    width: playlistItem.width - 24
+                                    text: playlistItem.source
+                                    color: "#7c8794"
+                                    elide: Text.ElideMiddle
+                                    font.pixelSize: 11
+                                }
                             }
+                        }
 
-                            Label {
-                                width: playlistItem.width - 24
-                                text: playlistItem.source
-                                color: "#7c8794"
-                                elide: Text.ElideMiddle
-                                font.pixelSize: 11
+                        MouseArea {
+                            id: dragArea
+                            anchors.fill: parent
+                            cursorShape: drag.active ? Qt.ClosedHandCursor : Qt.OpenHandCursor
+                            drag.axis: Drag.YAxis
+                            drag.target: playlistItem
+                            drag.threshold: 8
+
+                            onPressed: {
+                                playlistItem.dragStartY = playlistItem.y
+                                playlistItem.dragged = false
+                                playlistView.playlistDragging = true
+                            }
+                            onPositionChanged: {
+                                if (drag.active) {
+                                    playlistItem.dragged = true
+                                }
+                            }
+                            onReleased: {
+                                const targetIndex = playlistView.dropIndexFor(playlistItem)
+                                const shouldMove = playlistItem.dragged && targetIndex >= 0
+                                playlistItem.x = 0
+                                playlistItem.y = playlistItem.dragStartY
+                                playlistView.playlistDragging = false
+                                if (shouldMove) {
+                                    playlist.moveIndex(playlistItem.index, targetIndex)
+                                }
+                            }
+                            onCanceled: {
+                                playlistItem.x = 0
+                                playlistItem.y = playlistItem.dragStartY
+                                playlistView.playlistDragging = false
+                            }
+                            onClicked: {
+                                if (!playlistItem.dragged) {
+                                    playlist.playIndex(playlistItem.index)
+                                }
                             }
                         }
                     }

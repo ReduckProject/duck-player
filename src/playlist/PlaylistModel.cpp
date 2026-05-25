@@ -232,6 +232,42 @@ void PlaylistModel::removeIndex(int index)
     saveSettings();
 }
 
+void PlaylistModel::moveIndex(int from, int to)
+{
+    if (from < 0 || from >= m_items.size() || m_items.size() < 2) {
+        return;
+    }
+
+    const int destination = qBound(0, to, m_items.size() - 1);
+    if (from == destination) {
+        return;
+    }
+
+    const int oldCurrentIndex = m_currentIndex;
+    const int destinationChild = destination > from ? destination + 1 : destination;
+    if (!beginMoveRows(QModelIndex(), from, from, QModelIndex(), destinationChild)) {
+        return;
+    }
+    m_items.move(from, destination);
+    endMoveRows();
+
+    if (m_currentIndex == from) {
+        m_currentIndex = destination;
+    } else if (from < m_currentIndex && m_currentIndex <= destination) {
+        --m_currentIndex;
+    } else if (destination <= m_currentIndex && m_currentIndex < from) {
+        ++m_currentIndex;
+    }
+
+    emitRowActiveChanged(oldCurrentIndex);
+    emitRowActiveChanged(m_currentIndex);
+    if (oldCurrentIndex != m_currentIndex) {
+        emit currentIndexChanged();
+    }
+    emit navigationChanged();
+    saveSettings();
+}
+
 void PlaylistModel::clear()
 {
     if (m_items.isEmpty()) {

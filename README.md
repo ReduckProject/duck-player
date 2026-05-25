@@ -100,6 +100,7 @@ Playback position is also stored per source. Reopening the same media resumes fr
 Current playlist controls:
 
 - Click a playlist item to play it
+- Drag a playlist item to reorder it
 - Use `Prev` and `Next` to move through the queue
 - Use `Repeat` to cycle between off, all, and one
 - Use `Shuffle` to randomize manual next/previous navigation
@@ -154,6 +155,5 @@ Then open:
 
 ## Next Implementation Steps
 
-1. Add drag-and-drop playlist reordering.
-2. Add portable-build smoke checks.
-3. Replace the process backend with direct `libmpv` integration when dependency packaging is settled.
+1. Add portable-build smoke checks.
+2. Replace the process backend with direct `libmpv` integration when dependency packaging is settled.

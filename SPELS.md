@@ -117,6 +117,9 @@ PlaylistService
 PlaylistModel
   Exposes the current queue to QML and persists the queue, repeat mode, and shuffle state with QSettings.
 
+Playlist reordering
+  Moves playlist rows from QML through PlaylistModel::moveIndex while preserving the currently playing item.
+
 Playback completion
   Advances the queue according to repeat and shuffle settings when playback ends naturally.
 
