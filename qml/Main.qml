@@ -14,6 +14,16 @@ ApplicationWindow {
     title: "Duck Player"
     color: "#101316"
 
+    function trackIndex(tracks, trackId) {
+        for (let i = 0; i < tracks.length; i++) {
+            if (tracks[i].id === trackId) {
+                return i
+            }
+        }
+
+        return tracks.length > 0 ? 0 : -1
+    }
+
     Shortcut {
         sequence: "Space"
         onActivated: player.playPause()
@@ -65,6 +75,17 @@ ApplicationWindow {
         onAccepted: playlist.addSources(selectedFiles, true)
     }
 
+    FileDialog {
+        id: subtitleDialog
+        title: "Load subtitle"
+        fileMode: FileDialog.OpenFile
+        nameFilters: [
+            "Subtitle files (*.srt *.ass *.ssa *.vtt *.sub)",
+            "All files (*)"
+        ]
+        onAccepted: player.loadSubtitle(selectedFile)
+    }
+
     Item {
         anchors.fill: parent
 
@@ -111,7 +132,7 @@ ApplicationWindow {
 
         Rectangle {
             id: controls
-            height: 154
+            height: 200
             anchors {
                 left: parent.left
                 right: playlistPanel.visible ? playlistPanel.left : parent.right
@@ -227,6 +248,52 @@ ApplicationWindow {
                     Button {
                         text: window.visibility === Window.FullScreen ? "Exit Fullscreen" : "Fullscreen"
                         onClicked: window.visibility = window.visibility === Window.FullScreen ? Window.Windowed : Window.FullScreen
+                    }
+                }
+
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: 10
+
+                    Label {
+                        text: "Audio"
+                        color: "#d7dee8"
+                    }
+
+                    ComboBox {
+                        id: audioTrackBox
+                        model: player.audioTracks
+                        textRole: "label"
+                        valueRole: "id"
+                        enabled: count > 0
+                        currentIndex: window.trackIndex(player.audioTracks, player.currentAudioTrackId)
+                        onActivated: player.selectAudioTrack(currentValue)
+                        Layout.preferredWidth: 190
+                    }
+
+                    Label {
+                        text: "Subtitles"
+                        color: "#d7dee8"
+                    }
+
+                    ComboBox {
+                        id: subtitleTrackBox
+                        model: player.subtitleTracks
+                        textRole: "label"
+                        valueRole: "id"
+                        enabled: count > 0
+                        currentIndex: window.trackIndex(player.subtitleTracks, player.currentSubtitleTrackId)
+                        onActivated: player.selectSubtitleTrack(currentValue)
+                        Layout.preferredWidth: 210
+                    }
+
+                    Button {
+                        text: "Load Subtitle"
+                        onClicked: subtitleDialog.open()
+                    }
+
+                    Item {
+                        Layout.fillWidth: true
                     }
                 }
 

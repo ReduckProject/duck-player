@@ -57,6 +57,7 @@ The first milestone should include:
 - Recent files
 - Basic subtitle loading
 - Keyboard shortcuts
+- Audio and subtitle track selection
 
 The first real playback bridge can use an external `mpv.exe` process controlled through mpv JSON IPC. This keeps the app useful while direct `libmpv` rendering and packaging are being designed.
 
@@ -100,6 +101,9 @@ MpvBackend
 
 MpvProcessBackend
   Transitional backend that launches mpv.exe and controls it through JSON IPC.
+
+Track controls
+  Expose audio tracks, subtitle tracks, and external subtitle loading from the backend to QML.
 
 PlaylistService
   Manages queue order, repeat mode, shuffle, and current item.

@@ -1,6 +1,17 @@
 #include "MockPlayerBackend.h"
 
+#include <QVariantMap>
 #include <QtGlobal>
+
+namespace {
+QVariantMap trackItem(const QString &id, const QString &label)
+{
+    return QVariantMap {
+        { QStringLiteral("id"), id },
+        { QStringLiteral("label"), label }
+    };
+}
+}
 
 MockPlayerBackend::MockPlayerBackend(QObject *parent)
     : IPlayerBackend(parent)
@@ -28,6 +39,14 @@ void MockPlayerBackend::open(const QUrl &source)
     emit sourceChanged(m_source);
     emit positionChanged(m_position);
     emit durationChanged(m_duration);
+    emit audioTracksChanged(QVariantList {
+        trackItem(QStringLiteral("auto"), QStringLiteral("Default audio"))
+    });
+    emit subtitleTracksChanged(QVariantList {
+        trackItem(QStringLiteral("no"), QStringLiteral("No subtitles"))
+    });
+    emit currentAudioTrackChanged(QStringLiteral("auto"));
+    emit currentSubtitleTrackChanged(QStringLiteral("no"));
     setStatus(PlaybackStatus::Paused);
 }
 
@@ -82,6 +101,21 @@ void MockPlayerBackend::setPlaybackRate(double rate)
 {
     m_playbackRate = qBound(0.25, rate, 4.0);
     emit playbackRateChanged(m_playbackRate);
+}
+
+void MockPlayerBackend::loadSubtitle(const QUrl &source)
+{
+    Q_UNUSED(source)
+}
+
+void MockPlayerBackend::selectAudioTrack(const QString &trackId)
+{
+    emit currentAudioTrackChanged(trackId);
+}
+
+void MockPlayerBackend::selectSubtitleTrack(const QString &trackId)
+{
+    emit currentSubtitleTrackChanged(trackId);
 }
 
 void MockPlayerBackend::tick()

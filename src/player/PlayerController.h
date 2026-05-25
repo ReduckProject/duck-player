@@ -4,6 +4,7 @@
 #include <QString>
 #include <QTimer>
 #include <QUrl>
+#include <QVariantList>
 
 #include "IPlayerBackend.h"
 
@@ -18,6 +19,10 @@ class PlayerController final : public QObject
     Q_PROPERTY(double volume READ volume WRITE setVolume NOTIFY volumeChanged)
     Q_PROPERTY(bool muted READ muted WRITE setMuted NOTIFY mutedChanged)
     Q_PROPERTY(double playbackRate READ playbackRate WRITE setPlaybackRate NOTIFY playbackRateChanged)
+    Q_PROPERTY(QVariantList audioTracks READ audioTracks NOTIFY audioTracksChanged)
+    Q_PROPERTY(QVariantList subtitleTracks READ subtitleTracks NOTIFY subtitleTracksChanged)
+    Q_PROPERTY(QString currentAudioTrackId READ currentAudioTrackId NOTIFY currentAudioTrackChanged)
+    Q_PROPERTY(QString currentSubtitleTrackId READ currentSubtitleTrackId NOTIFY currentSubtitleTrackChanged)
     Q_PROPERTY(QString errorMessage READ errorMessage NOTIFY errorMessageChanged)
 
 public:
@@ -32,6 +37,10 @@ public:
     double volume() const;
     bool muted() const;
     double playbackRate() const;
+    QVariantList audioTracks() const;
+    QVariantList subtitleTracks() const;
+    QString currentAudioTrackId() const;
+    QString currentSubtitleTrackId() const;
     QString errorMessage() const;
 
     Q_INVOKABLE void open(const QString &source);
@@ -45,6 +54,9 @@ public:
     Q_INVOKABLE void setMuted(bool muted);
     Q_INVOKABLE void toggleMuted();
     Q_INVOKABLE void setPlaybackRate(double rate);
+    Q_INVOKABLE void loadSubtitle(const QString &source);
+    Q_INVOKABLE void selectAudioTrack(const QString &trackId);
+    Q_INVOKABLE void selectSubtitleTrack(const QString &trackId);
     Q_INVOKABLE QString formatTime(double seconds) const;
 
 signals:
@@ -55,6 +67,10 @@ signals:
     void volumeChanged();
     void mutedChanged();
     void playbackRateChanged();
+    void audioTracksChanged();
+    void subtitleTracksChanged();
+    void currentAudioTrackChanged();
+    void currentSubtitleTrackChanged();
     void errorMessageChanged();
 
 private:
@@ -74,5 +90,9 @@ private:
     double m_volume = 80.0;
     bool m_muted = false;
     double m_playbackRate = 1.0;
+    QVariantList m_audioTracks;
+    QVariantList m_subtitleTracks;
+    QString m_currentAudioTrackId = QStringLiteral("auto");
+    QString m_currentSubtitleTrackId = QStringLiteral("no");
     QString m_errorMessage;
 };

@@ -3,15 +3,68 @@
 #include <QCoreApplication>
 #include <QDir>
 #include <QFileInfo>
+#include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QStandardPaths>
+#include <QVariantMap>
 #include <QtGlobal>
 
 namespace {
 constexpr int MaxIpcConnectAttempts = 40;
 constexpr int IpcConnectIntervalMs = 100;
 constexpr int PollIntervalMs = 500;
+
+QVariantMap trackItem(const QString &id, const QString &label)
+{
+    return QVariantMap {
+        { QStringLiteral("id"), id },
+        { QStringLiteral("label"), label }
+    };
+}
+
+QString trackIdFromValue(const QJsonValue &value, const QString &fallback)
+{
+    if (value.isDouble()) {
+        return QString::number(value.toInt());
+    }
+    if (value.isString()) {
+        return value.toString();
+    }
+    return fallback;
+}
+
+QJsonValue trackCommandValue(const QString &trackId)
+{
+    bool ok = false;
+    const int numericId = trackId.toInt(&ok);
+    if (ok) {
+        return numericId;
+    }
+    return trackId;
+}
+
+QString trackLabel(const QJsonObject &track)
+{
+    const QString id = trackIdFromValue(track.value(QStringLiteral("id")), QStringLiteral("?"));
+    const QString title = track.value(QStringLiteral("title")).toString();
+    const QString lang = track.value(QStringLiteral("lang")).toString();
+    const QString codec = track.value(QStringLiteral("codec")).toString();
+
+    QStringList parts;
+    parts << QStringLiteral("#%1").arg(id);
+    if (!title.isEmpty()) {
+        parts << title;
+    }
+    if (!lang.isEmpty()) {
+        parts << lang.toUpper();
+    }
+    if (!codec.isEmpty()) {
+        parts << codec;
+    }
+
+    return parts.join(QStringLiteral(" - "));
+}
 }
 
 MpvProcessBackend::MpvProcessBackend(QObject *parent)
@@ -47,6 +100,9 @@ MpvProcessBackend::MpvProcessBackend(QObject *parent)
         sendCommand(QJsonArray { QStringLiteral("observe_property"), 4, QStringLiteral("volume") });
         sendCommand(QJsonArray { QStringLiteral("observe_property"), 5, QStringLiteral("mute") });
         sendCommand(QJsonArray { QStringLiteral("observe_property"), 6, QStringLiteral("speed") });
+        sendCommand(QJsonArray { QStringLiteral("observe_property"), 7, QStringLiteral("track-list") });
+        sendCommand(QJsonArray { QStringLiteral("observe_property"), 8, QStringLiteral("aid") });
+        sendCommand(QJsonArray { QStringLiteral("observe_property"), 9, QStringLiteral("sid") });
         m_pollTimer.start();
     });
     connect(&m_socket, &QLocalSocket::readyRead, this, &MpvProcessBackend::handleIpcReadyRead);
@@ -93,6 +149,12 @@ void MpvProcessBackend::open(const QUrl &source)
 
     m_source = source;
     emit sourceChanged(m_source);
+    m_currentAudioTrackId = QStringLiteral("auto");
+    m_currentSubtitleTrackId = QStringLiteral("no");
+    emit audioTracksChanged(QVariantList { trackItem(QStringLiteral("auto"), QStringLiteral("Default audio")) });
+    emit subtitleTracksChanged(QVariantList { trackItem(QStringLiteral("no"), QStringLiteral("No subtitles")) });
+    emit currentAudioTrackChanged(m_currentAudioTrackId);
+    emit currentSubtitleTrackChanged(m_currentSubtitleTrackId);
 
     if (m_process.state() == QProcess::NotRunning) {
         startProcess(source);
@@ -158,6 +220,41 @@ void MpvProcessBackend::setPlaybackRate(double rate)
     m_playbackRate = qBound(0.25, rate, 4.0);
     emit playbackRateChanged(m_playbackRate);
     sendCommand(QJsonArray { QStringLiteral("set_property"), QStringLiteral("speed"), m_playbackRate });
+}
+
+void MpvProcessBackend::loadSubtitle(const QUrl &source)
+{
+    if (source.isEmpty()) {
+        return;
+    }
+
+    sendCommand(QJsonArray {
+        QStringLiteral("sub-add"),
+        sourceToMpvArgument(source),
+        QStringLiteral("select")
+    });
+    requestProperty(QStringLiteral("track-list"));
+    requestProperty(QStringLiteral("sid"));
+}
+
+void MpvProcessBackend::selectAudioTrack(const QString &trackId)
+{
+    m_currentAudioTrackId = trackId.isEmpty() ? QStringLiteral("auto") : trackId;
+    emit currentAudioTrackChanged(m_currentAudioTrackId);
+
+    QJsonArray command;
+    command << QStringLiteral("set_property") << QStringLiteral("aid") << trackCommandValue(m_currentAudioTrackId);
+    sendCommand(command);
+}
+
+void MpvProcessBackend::selectSubtitleTrack(const QString &trackId)
+{
+    m_currentSubtitleTrackId = trackId.isEmpty() ? QStringLiteral("no") : trackId;
+    emit currentSubtitleTrackChanged(m_currentSubtitleTrackId);
+
+    QJsonArray command;
+    command << QStringLiteral("set_property") << QStringLiteral("sid") << trackCommandValue(m_currentSubtitleTrackId);
+    sendCommand(command);
 }
 
 QString MpvProcessBackend::findMpvExecutable()
@@ -293,6 +390,9 @@ void MpvProcessBackend::handleIpcLine(const QByteArray &line)
     } else if (eventName == QStringLiteral("file-loaded")) {
         setStatus(PlaybackStatus::Playing);
         pollProperties();
+        requestProperty(QStringLiteral("track-list"));
+        requestProperty(QStringLiteral("aid"));
+        requestProperty(QStringLiteral("sid"));
     } else if (eventName == QStringLiteral("end-file")) {
         setStatus(PlaybackStatus::Stopped);
     } else if (eventName == QStringLiteral("shutdown")) {
@@ -337,7 +437,53 @@ void MpvProcessBackend::handleProperty(const QString &name, const QJsonValue &va
         }
         m_playbackRate = value.toDouble();
         emit playbackRateChanged(m_playbackRate);
+    } else if (name == QStringLiteral("track-list")) {
+        updateTracks(value);
+    } else if (name == QStringLiteral("aid")) {
+        m_currentAudioTrackId = trackIdFromValue(value, QStringLiteral("auto"));
+        emit currentAudioTrackChanged(m_currentAudioTrackId);
+    } else if (name == QStringLiteral("sid")) {
+        m_currentSubtitleTrackId = trackIdFromValue(value, QStringLiteral("no"));
+        emit currentSubtitleTrackChanged(m_currentSubtitleTrackId);
     }
+}
+
+void MpvProcessBackend::updateTracks(const QJsonValue &value)
+{
+    if (!value.isArray()) {
+        return;
+    }
+
+    QVariantList audioTracks {
+        trackItem(QStringLiteral("auto"), QStringLiteral("Default audio"))
+    };
+    QVariantList subtitleTracks {
+        trackItem(QStringLiteral("no"), QStringLiteral("No subtitles"))
+    };
+
+    const QJsonArray tracks = value.toArray();
+    for (const QJsonValue &entry : tracks) {
+        if (!entry.isObject()) {
+            continue;
+        }
+
+        const QJsonObject track = entry.toObject();
+        const QString type = track.value(QStringLiteral("type")).toString();
+        const QString id = trackIdFromValue(track.value(QStringLiteral("id")), {});
+        if (id.isEmpty()) {
+            continue;
+        }
+
+        const QVariantMap item = trackItem(id, trackLabel(track));
+        if (type == QStringLiteral("audio")) {
+            audioTracks.append(item);
+        } else if (type == QStringLiteral("sub")) {
+            subtitleTracks.append(item);
+        }
+    }
+
+    emit audioTracksChanged(audioTracks);
+    emit subtitleTracksChanged(subtitleTracks);
 }
 
 void MpvProcessBackend::pollProperties()
@@ -367,6 +513,10 @@ void MpvProcessBackend::sendCommand(const QJsonArray &command)
 
 void MpvProcessBackend::requestProperty(const QString &property)
 {
+    if (m_socket.state() != QLocalSocket::ConnectedState) {
+        return;
+    }
+
     const int requestId = ++m_nextRequestId;
     m_pendingProperties.insert(requestId, property);
 

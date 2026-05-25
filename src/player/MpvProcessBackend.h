@@ -28,6 +28,9 @@ public:
     void setVolume(double volume) override;
     void setMuted(bool muted) override;
     void setPlaybackRate(double rate) override;
+    void loadSubtitle(const QUrl &source) override;
+    void selectAudioTrack(const QString &trackId) override;
+    void selectSubtitleTrack(const QString &trackId) override;
 
 private:
     static QString findMpvExecutable();
@@ -38,6 +41,7 @@ private:
     void handleIpcReadyRead();
     void handleIpcLine(const QByteArray &line);
     void handleProperty(const QString &name, const QJsonValue &value);
+    void updateTracks(const QJsonValue &value);
     void pollProperties();
     void sendCommand(const QJsonArray &command);
     void requestProperty(const QString &property);
@@ -63,5 +67,7 @@ private:
     double m_duration = 0.0;
     double m_volume = 80.0;
     double m_playbackRate = 1.0;
+    QString m_currentAudioTrackId = QStringLiteral("auto");
+    QString m_currentSubtitleTrackId = QStringLiteral("no");
     bool m_muted = false;
 };

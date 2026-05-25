@@ -46,6 +46,26 @@ PlayerController::PlayerController(IPlayerBackend *backend, QObject *parent)
         emit playbackRateChanged();
     });
 
+    connect(m_backend, &IPlayerBackend::audioTracksChanged, this, [this](const QVariantList &tracks) {
+        m_audioTracks = tracks;
+        emit audioTracksChanged();
+    });
+
+    connect(m_backend, &IPlayerBackend::subtitleTracksChanged, this, [this](const QVariantList &tracks) {
+        m_subtitleTracks = tracks;
+        emit subtitleTracksChanged();
+    });
+
+    connect(m_backend, &IPlayerBackend::currentAudioTrackChanged, this, [this](const QString &trackId) {
+        m_currentAudioTrackId = trackId;
+        emit currentAudioTrackChanged();
+    });
+
+    connect(m_backend, &IPlayerBackend::currentSubtitleTrackChanged, this, [this](const QString &trackId) {
+        m_currentSubtitleTrackId = trackId;
+        emit currentSubtitleTrackChanged();
+    });
+
     connect(m_backend, &IPlayerBackend::errorOccurred, this, [this](const QString &message) {
         m_errorMessage = message;
         emit errorMessageChanged();
@@ -99,6 +119,26 @@ bool PlayerController::muted() const
 double PlayerController::playbackRate() const
 {
     return m_playbackRate;
+}
+
+QVariantList PlayerController::audioTracks() const
+{
+    return m_audioTracks;
+}
+
+QVariantList PlayerController::subtitleTracks() const
+{
+    return m_subtitleTracks;
+}
+
+QString PlayerController::currentAudioTrackId() const
+{
+    return m_currentAudioTrackId;
+}
+
+QString PlayerController::currentSubtitleTrackId() const
+{
+    return m_currentSubtitleTrackId;
 }
 
 QString PlayerController::errorMessage() const
@@ -170,6 +210,25 @@ void PlayerController::toggleMuted()
 void PlayerController::setPlaybackRate(double rate)
 {
     m_backend->setPlaybackRate(rate);
+}
+
+void PlayerController::loadSubtitle(const QString &source)
+{
+    if (source.trimmed().isEmpty()) {
+        return;
+    }
+
+    m_backend->loadSubtitle(QUrl::fromUserInput(source));
+}
+
+void PlayerController::selectAudioTrack(const QString &trackId)
+{
+    m_backend->selectAudioTrack(trackId);
+}
+
+void PlayerController::selectSubtitleTrack(const QString &trackId)
+{
+    m_backend->selectSubtitleTrack(trackId);
 }
 
 QString PlayerController::formatTime(double seconds) const
