@@ -1,0 +1,3 @@
+#pragma once
+
+#define DUCK_PLAYER_VERSION "@PROJECT_VERSION@"

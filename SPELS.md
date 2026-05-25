@@ -145,6 +145,9 @@ Installer packaging
 Release readiness
   Documents publishing gates and runs build, packaging, license, runtime, portable, playback, and installer-input checks.
 
+Release version stamping
+  Uses the CMake project version for app metadata and installer output naming.
+
 PlaylistService
   Manages queue order, repeat mode, shuffle, and current item.
 

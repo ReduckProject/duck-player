@@ -8,6 +8,7 @@
 #include <QVariantList>
 #include <QtQml>
 
+#include "DuckPlayerVersion.h"
 #include "history/HistoryModel.h"
 #include "player/MpvProcessBackend.h"
 #include "player/MpvLibBackend.h"
@@ -22,7 +23,7 @@ int main(int argc, char *argv[])
 
     QCoreApplication::setApplicationName(QStringLiteral("Duck Player"));
     QCoreApplication::setOrganizationName(QStringLiteral("Duck Player"));
-    QCoreApplication::setApplicationVersion(QStringLiteral("0.1.0"));
+    QCoreApplication::setApplicationVersion(QStringLiteral(DUCK_PLAYER_VERSION));
 
     QQuickStyle::setStyle(QStringLiteral("Fusion"));
     qmlRegisterType<VideoSurfaceItem>("DuckPlayer", 1, 0, "VideoSurfaceItem");

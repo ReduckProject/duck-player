@@ -239,6 +239,8 @@ Install Inno Setup 6 and make sure `ISCC.exe` is on `PATH`, or pass its path exp
 .\scripts\build-installer.ps1
 ```
 
+By default, the installer version is read from `CMakeLists.txt` so it matches the app metadata. Pass `-Version` only for an intentional override.
+
 If Inno Setup is not installed yet, validate installer inputs without compiling:
 
 ```powershell
@@ -286,4 +288,4 @@ To run a temporary association smoke test without touching real media extensions
 ## Next Implementation Steps
 
 1. Add installer smoke validation once an installer compiler is available in CI or the local environment.
-2. Add release version stamping across CMake, app metadata, and installer output.
+2. Add a version bump helper for release preparation.

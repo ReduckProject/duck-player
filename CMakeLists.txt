@@ -18,6 +18,12 @@ if(COMMAND qt_policy)
     qt_policy(SET QTP0004 NEW)
 endif()
 
+configure_file(
+    src/DuckPlayerVersion.h.in
+    ${CMAKE_CURRENT_BINARY_DIR}/generated/DuckPlayerVersion.h
+    @ONLY
+)
+
 qt_add_executable(duck-player
     src/main.cpp
 )
@@ -50,6 +56,11 @@ target_link_libraries(duck-player
         Qt6::Quick
         Qt6::QuickControls2
         Qt6::Network
+)
+
+target_include_directories(duck-player
+    PRIVATE
+        ${CMAKE_CURRENT_BINARY_DIR}/generated
 )
 
 set_target_properties(duck-player PROPERTIES

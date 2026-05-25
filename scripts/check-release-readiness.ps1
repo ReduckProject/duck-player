@@ -15,6 +15,17 @@ $ProjectRoot = Split-Path -Parent $PSScriptRoot
 $PortableExe = Join-Path $ProjectRoot "dist\duck-player\duck-player.exe"
 $ReleaseChecklist = Join-Path $ProjectRoot "docs\RELEASE_CHECKLIST.md"
 
+function Get-ProjectVersion {
+    $cmakeLists = Join-Path $ProjectRoot "CMakeLists.txt"
+    $content = Get-Content -LiteralPath $cmakeLists -Raw
+    $match = [regex]::Match($content, "project\s*\(\s*DuckPlayer[\s\S]*?\bVERSION\s+([0-9]+(?:\.[0-9]+){1,3})", [System.Text.RegularExpressions.RegexOptions]::IgnoreCase)
+    if (-not $match.Success) {
+        throw "Could not determine Duck Player version from CMakeLists.txt."
+    }
+
+    return $match.Groups[1].Value
+}
+
 function Invoke-ReleaseStep {
     param(
         [string]$Name,
@@ -30,6 +41,16 @@ Invoke-ReleaseStep "Verify release checklist document" {
     if (-not (Test-Path -LiteralPath $ReleaseChecklist -PathType Leaf)) {
         throw "Missing release checklist: $ReleaseChecklist"
     }
+}
+
+Invoke-ReleaseStep "Verify release version source" {
+    $version = Get-ProjectVersion
+    $versionHeaderTemplate = Join-Path $ProjectRoot "src\DuckPlayerVersion.h.in"
+    if (-not (Test-Path -LiteralPath $versionHeaderTemplate -PathType Leaf)) {
+        throw "Missing CMake-generated version header template: $versionHeaderTemplate"
+    }
+
+    Write-Host "Project version: $version"
 }
 
 if (-not $SkipDeploy) {

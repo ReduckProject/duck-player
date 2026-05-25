@@ -6,7 +6,7 @@ param(
     [string]$MpvPath,
     [string]$LibMpvPath,
     [string]$IsccPath,
-    [string]$Version = "0.1.0"
+    [string]$Version
 )
 
 $ErrorActionPreference = "Stop"
@@ -18,6 +18,22 @@ $DeployExe = Join-Path $DeployDir "duck-player.exe"
 $LicenseFile = Join-Path $DeployDir "LICENSE.md"
 $NoticeFile = Join-Path $DeployDir "THIRD_PARTY_NOTICES.md"
 $InstallerOutputDir = Join-Path $ProjectRoot "dist\installer"
+
+function Get-ProjectVersion {
+    $cmakeLists = Join-Path $ProjectRoot "CMakeLists.txt"
+    $content = Get-Content -LiteralPath $cmakeLists -Raw
+    $match = [regex]::Match($content, "project\s*\(\s*DuckPlayer[\s\S]*?\bVERSION\s+([0-9]+(?:\.[0-9]+){1,3})", [System.Text.RegularExpressions.RegexOptions]::IgnoreCase)
+    if (-not $match.Success) {
+        throw "Could not determine Duck Player version from CMakeLists.txt."
+    }
+
+    return $match.Groups[1].Value
+}
+
+if ([string]::IsNullOrWhiteSpace($Version)) {
+    $Version = Get-ProjectVersion
+}
+
 $ExpectedInstaller = Join-Path $InstallerOutputDir "DuckPlayer-$Version-Setup.exe"
 
 function Resolve-Iscc {

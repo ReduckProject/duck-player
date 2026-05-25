@@ -4,7 +4,7 @@ This checklist is for publishing Duck Player portable and installer builds.
 
 ## Release Scope
 
-- Confirm the release version in `CMakeLists.txt`, `src/main.cpp`, and installer build arguments.
+- Confirm the release version in `CMakeLists.txt`; the app metadata and installer output use that version by default.
 - Confirm `README.md`, `SPELS.md`, and `THIRD_PARTY_NOTICES.md` describe the release state.
 - Confirm `LICENSE.md` is present and states `PolyForm-Noncommercial-1.0.0`.
 - Confirm the download page or release notes clearly say commercial use is not permitted.
